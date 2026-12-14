@@ -1,0 +1,48 @@
+rules_version = '2';
+// Quy tắc bảo mật cho ứng dụng Sổ phụ → Phiếu thu / chi tiền gửi.
+// Thay ADMIN_EMAIL bằng email đăng nhập của Admin (chữ thường). Có thể thêm nhiều email: ['a@x.com', 'b@y.com'].
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function isAdmin() {
+      return signed() && request.auth.token.email != null
+        && request.auth.token.email.lower() in ['ADMIN_EMAIL'];
+    }
+    function aclPath() { return /databases/$(db)/documents/acl/$(request.auth.uid); }
+    function member() { return signed() && exists(aclPath()); }
+    function acl() { return get(aclPath()).data; }
+    function can(p) { return isAdmin() || (member() && acl().perm.get(p, false) == true); }
+    function allCos() { return member() && ('*' in acl().cos); }
+    function creator(cid) { return signed() && get(/databases/$(db)/documents/companies/$(cid)).data.by == request.auth.uid; }
+    function coOk(cid) { return isAdmin() || (member() && ('*' in acl().cos || cid in acl().cos || creator(cid))); }
+
+    // Chỉ Admin đọc được tài liệu này: ứng dụng dùng để biết ai là Admin.
+    match /adminProbe/{d} { allow read: if isAdmin(); }
+
+    // Phân quyền: Admin quản lý; mỗi người chỉ đọc được quyền của chính mình.
+    match /acl/{uid} {
+      allow read: if isAdmin() || (signed() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+    // Người tự đăng ký chờ Admin cấp quyền.
+    match /pending/{uid} {
+      allow read, delete: if isAdmin();
+      allow create, update: if signed() && request.auth.uid == uid;
+    }
+    // Dữ liệu riêng của từng người (công ty đang chọn...).
+    match /users/{uid}/{rest=**} {
+      allow read, write: if signed() && request.auth.uid == uid;
+    }
+    // Công ty và toàn bộ dữ liệu của công ty: chỉ người được giao công ty mới đọc / ghi.
+    match /companies/{cid} {
+      allow get: if coOk(cid) || (signed() && resource.data.by == request.auth.uid);
+      allow list: if isAdmin() || allCos() || (signed() && resource.data.by == request.auth.uid);
+      allow create: if can('co') && request.resource.data.by == request.auth.uid;
+      allow update, delete: if can('co') && coOk(cid);
+      match /docs/{id} {
+        allow read: if coOk(cid);
+        allow write: if coOk(cid) && (can('up') || can('del') || can('co') || can('bank'));
+      }
+    }
+  }
+}
