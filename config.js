@@ -1,11 +1,9 @@
-// Cấu hình Firebase của ứng dụng (lấy trong Firebase console → Project settings → Your apps → Web app).
-// Các giá trị này không phải mật khẩu: Firebase thiết kế để công khai, dữ liệu được bảo vệ bằng firestore.rules.
-// Để trống apiKey thì ứng dụng chạy ở chế độ một máy (lưu trong trình duyệt).
+// Cấu hình Firebase của dự án so-phu-phieu-thu-chi (khóa web công khai, bảo mật nằm ở quy tắc Firestore).
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyBIXmk_dNrT64gum8BLmfvy-kmuUHL_Zcg",
+  authDomain: "so-phu-phieu-thu-chi.firebaseapp.com",
+  projectId: "so-phu-phieu-thu-chi",
+  storageBucket: "so-phu-phieu-thu-chi.firebasestorage.app",
+  messagingSenderId: "469493323484",
+  appId: "1:469493323484:web:a8ab7b193b577c1c25c619"
 };
