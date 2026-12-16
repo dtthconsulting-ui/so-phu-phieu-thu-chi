@@ -221,7 +221,7 @@ const TXCOL={
   dr:[/ghi nợ|phát sinh nợ|số tiền nợ|tiền ra|debit|^nợ$|^chi$|số tiền rút/],
   amt:[/^số tiền$|^amount$|số tiền giao dịch/],
   content:[/nội dung|diễn giải|description|details|chi tiết giao dịch|remark/],
-  party:[/đơn vị thụ hưởng|đơn vị chuyển|đối ứng|tên tài khoản|người chuyển|người nhận|beneficiary|counterpart|remitter|đối tác/],
+  party:[/tên.{0,25}(đối ứng|thụ hưởng|người chuyển|người nhận|đối tác)|(đối ứng|thụ hưởng|chuyển|nhận).{0,10}tên/,/đơn vị thụ hưởng|đơn vị chuyển|tên tài khoản|tên tk|người chuyển|người nhận|beneficiary|counterpart.{0,10}name|remitter|đối tác/,/^(?!.*(số|account no|stk|mã)).*(đối ứng|counterpart)/],
   id:[/số bút toán|bút toán|số tham chiếu|số giao dịch|mã giao dịch|reference|ref\.? ?no|số ct|số chứng từ|trans\.? ?no/]
 };
 function txCols(row){
@@ -238,17 +238,33 @@ const txNum=v=>{
   if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/,/g,'');
   return Number(t)||0;
 };
-const txDate=v=>{const m=String(v==null?'':v).match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);return m?m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3]:'';};
+const txDate=v=>{
+  if(v instanceof Date)v=String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+'/'+v.getFullYear();
+  else if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));v=String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear();}
+  const m=String(v==null?'':v).match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);return m?m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3]:'';};
 function parseTx(aoa){
   let hi=-1,col=null;
   for(let i=0;i<Math.min(aoa.length,60);i++){const c=txCols(aoa[i]);if(c.date>=0&&((c.cr>=0&&c.dr>=0)||c.amt>=0)){hi=i;col=c;break;}}
   if(hi<0)throw new Error('Không nhận ra bảng giao dịch trong sổ phụ: cần có dòng tiêu đề gồm cột Ngày và cột Ghi nợ / Ghi có (hoặc Phát sinh nợ / Phát sinh có).');
   const tx=[];let tot=null;
+  /* Excel chuyển từ PDF (VD Eximbank): diễn giải của cả trang dồn vào một ô gộp, các dòng giao dịch để trống diễn giải */
+  let blk=null;const blocks=[];
+  aoa.slice(hi+1).forEach(r=>{
+    const v=col.content>=0?String(r[col.content]||''):'',d=txDate(r[col.date]);
+    if(!d&&v.split('\n').length>3){blk={lines:v.split('\n'),rows:[]};blocks.push(blk);}
+    else if(d&&blk&&!v.trim())blk.rows.push(r);
+    else if(d)blk=null;
+  });
+  const fill=new Map();let lost=0;
+  for(const b of blocks){
+    const seg=splitDesc(b.lines);
+    if(seg.length===b.rows.length)b.rows.forEach((r,i)=>fill.set(r,seg[i]));else lost+=b.rows.length;
+  }
   aoa.slice(hi+1).forEach(r=>{
     const d=txDate(r[col.date]);
     let cr=col.cr>=0?Math.abs(txNum(r[col.cr])):0,dr=col.dr>=0?Math.abs(txNum(r[col.dr])):0;
     if(col.cr<0||col.dr<0){const a=txNum(r[col.amt]);if(a>0)cr=a;else dr=-a;}
-    const content=col.content>=0?String(r[col.content]||'').replace(/\s+/g,' ').trim():'',party=col.party>=0?String(r[col.party]||'').replace(/\s+/g,' ').trim():'';
+    const content=(fill.get(r)||(col.content>=0?String(r[col.content]||''):'')).replace(/\s+/g,' ').trim(),party=col.party>=0?String(r[col.party]||'').replace(/\s+/g,' ').trim():'';
     if(d&&(cr||dr))tx.push({idx:tx.length,id:col.id>=0?String(r[col.id]||''):'',date:d,cr,dr,content:content||party,party});
     else if(!d&&cr>0&&dr>0)tot={cr,dr};
   });
@@ -258,14 +274,34 @@ function parseTx(aoa){
   const flat=aoa.slice(0,hi).flat().map(String).join(' | ');
   const acct=(flat.match(/(?:Số tài khoản|Tài khoản|Account No\.?|Account number)[^:\d|]{0,20}:\s*(\d{6,20})/i)||[])[1]||'';
   const own=(flat.match(/(?:Số ĐKKD\/CMND|Mã số thuế|Tax code)[^:\d|]{0,20}:?\s*(\d{10}(?:-?\d{3})?)/i)||[])[1]||'';
-  return {tx,acct,own,tot};
+  return {tx,acct,own,tot,lost};
+}
+/* tách khối diễn giải dồn nhiều dòng thành từng giao dịch: nối dòng bị ngắt, tách dòng bị dính */
+function splitDesc(lines){
+  let L=lines.map(x=>x.trim()).filter(x=>x&&!/^(số dư kỳ trước|số dư đầu kỳ|previous balance|opening balance)$/i.test(x));
+  const out=[];
+  for(const x of L){
+    const prev=out[out.length-1];
+    if(prev!=null&&(/^:/.test(x)||/[-\/]$/.test(prev)&&/^\d/.test(x)))out[out.length-1]=prev+(/^:/.test(x)?'':'')+x;
+    else out.push(x);
+  }
+  const res=[];
+  for(let x of out){
+    /* cùng một câu lặp lại nhiều lần trên một dòng */
+    const w=x.split(' ');let rep=0;
+    for(let k=1;k<=w.length/2&&!rep;k++)if(w.length%k===0){const u=w.slice(0,k).join(' ');if(w.length/k>1&&Array.from({length:w.length/k},(_,j)=>w.slice(j*k,j*k+k).join(' ')).every(z=>z===u))rep=k;}
+    if(rep){for(let j=0;j<w.length;j+=rep)res.push(w.slice(j,j+rep).join(' '));continue;}
+    res.push(...x.split(/ (?=VAT TAX\b)| (?=\d{6,}:Int\.Pd)/));
+  }
+  return res;
 }
 async function parsePdf(file){
   needLib('pdfjsLib','đọc PDF');
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-  const isD=s=>/^\d{2}\/\d{2}\/\d{4}$/.test(s),isDT=s=>/^\d{2}\/\d{2}\/\d{4}(\s+\d{1,2}:\d{2})?$/.test(s),isA=s=>/^\d{1,3}(,\d{3})+$/.test(s),toN=s=>Number(s.replace(/,/g,''));
-  const rows=[];let head='',cur=null,seen=0,tot=null,cC=null,cD=null,dateX=null,idx=0;
+  const isD=s=>/^\d{2}\/\d{2}\/\d{4}$/.test(s),isDT=s=>/^\d{2}\/\d{2}\/\d{4}(\s+\d{1,2}:\d{2}(:\d{2})?)?$/.test(s),isA=s=>/^\d{1,3}(,\d{3})+$/.test(s),isN=s=>/^\d{1,3}(,\d{3})*$/.test(s),toN=s=>Number(s.replace(/,/g,''));
+  const rows=[];let head='',cur=null,seen=0,tot=null,cC=null,cD=null,dateX=null,idx=0,open=null,totNext=false;
+  const near=x=>cC!=null&&cD!=null?(Math.abs(x-cC)<Math.abs(x-cD)?'cr':'dr'):null;
   for(let p=1;p<=pdf.numPages;p++){
     const tc=await (await pdf.getPage(p)).getTextContent();
     if(p===1)head=tc.items.map(i=>i.str).join('').normalize('NFC');
@@ -281,45 +317,70 @@ async function parsePdf(file){
     const lines=[];
     for(const it of its){const L=lines[lines.length-1];if(L&&Math.abs(L.y-it.y)<=3)L.it.push(it);else lines.push({y:it.y,it:[it]});}
     cur=null;
+    /* mẫu không có cột STT (VD Eximbank): diễn giải nhiều dòng nằm cả trên lẫn dưới dòng ngày, gán cho giao dịch gần nhất */
+    let inT=false,done=false;const pageRows=[],orph=[];
+    if(dateX==null)for(const L of lines){const a=[...L.it].sort((u,v)=>u.x-v.x),d=a.find(i=>isD(i.s));if(d&&(a[0]===d||/^\d{1,4}$/.test(a[0].s)&&a[1]===d)){dateX=d.x;break;}}
+    const amtLeft=()=>cC!=null&&cD!=null?Math.min(cC,cD)-70:null;
     for(const L of lines){
       L.it.sort((a,b)=>a.x-b.x);
       const txt=L.it.map(i=>i.s).join(' '),tn=txt.replace(/\s+/g,'').normalize('NFC'),dts=L.it.filter(i=>isD(i.s)),first=L.it[0];
-      if(dts.length&&/^\d{1,4}$/.test(first.s)){
+      const stt=/^\d{1,4}$/.test(first.s),dFirst=isD(first.s);
+      if(totNext){const n=L.it.filter(i=>isN(i.s));if(n.length>=2){tot={cr:0,dr:0};n.slice(0,2).forEach((i,k)=>{const t=near(i.x+i.w/2)||(k?'dr':'cr');tot[t]=toN(i.s);});}totNext=false;}
+      if(dts.length&&(stt||dFirst)&&!done){
         if(dateX==null)dateX=dts[0].x;
-        const nums=L.it.filter(i=>isA(i.s)&&i.x>dateX+30);
-        const bal=nums.length?nums[nums.length-1]:null,am=nums.length>1?nums[0]:null;
-        const used=new Set([first,dts[0],bal,am].filter(Boolean));
-        const rest=L.it.filter(i=>!used.has(i)&&i.x>dateX+30&&!isDT(i.s)&&!/^\d{2}:\d{2}$/.test(i.s));
-        cur={idx:idx++,date:dts[0].s,amt:am?toN(am.s):0,mid:am?am.x+am.w/2:0,bal:bal?toN(bal.s):null,balX:bal?bal.x:1e9,words:[rest.map(i=>i.s).join(' ')]};
-        rows.push(cur);
-      }else if(/Tổngsố/.test(tn)){
-        const n=L.it.filter(i=>isA(i.s)).map(i=>toN(i.s));
-        if(n.length>=2)tot={cr:n[0],dr:n[1]};
+        const al=amtLeft(),nums=L.it.filter(i=>(stt?isA(i.s):isN(i.s)&&(al==null||i.x>=al))&&i.x>dateX+30);
+        const bal=nums.length?nums[nums.length-1]:null,am=nums.slice(0,-1).find(i=>toN(i.s)>0)||null;
+        const used=new Set([first,dts[0],bal,...nums].filter(Boolean));
+        const rest=L.it.filter(i=>!used.has(i)&&i.x>dateX+30&&!isDT(i.s)&&!/^\d{2}:\d{2}(:\d{2})?$/.test(i.s));
+        cur={idx:idx++,date:dts[0].s,amt:am?toN(am.s):0,mid:am?am.x+am.w/2:0,bal:bal?toN(bal.s):null,balX:bal?bal.x:1e9,y:L.y,stt,words:[rest.map(i=>i.s).join(' ')]};
+        rows.push(cur);pageRows.push(cur);inT=true;
+      }else if(/Tổngsố|Tổngdoanhsố|Totalvolume/i.test(tn)){
+        const n=L.it.filter(i=>isA(i.s));
+        if(n.length>=2){tot={cr:0,dr:0};if(near(n[0].x)){n.slice(0,2).forEach(i=>tot[near(i.x+i.w/2)]=toN(i.s));}else tot={cr:toN(n[0].s),dr:toN(n[1].s)};}
+        else totNext=true;
+        cur=null;done=true;
+      }else if(/Sốdưkỳtrước|Sốdưđầukỳ|PreviousBalance|Openingbalance/i.test(tn)){
+        const n=L.it.filter(i=>isN(i.s));if(open==null&&n.length)open=toN(n[n.length-1].s);
+        /* dòng diễn giải của giao dịch đầu có thể nằm cùng hàng với nhãn "Previous Balance" */
+        const al=amtLeft(),w=dateX==null?'':L.it.filter(i=>i.x>dateX+30&&(al==null||i.x<al)&&!isN(i.s)).map(i=>i.s).join(' ').normalize('NFC').replace(/Số\s*dư\s*(kỳ\s*trước|đầu\s*kỳ)|Previous\s*Balance|Opening\s*balance/gi,'').trim();
+        if(w&&inT)orph.push({y:L.y,w});
         cur=null;
-      }else if(!dts.length&&/STT|Trans\.|CreditAmount|DebitAmount|ValueDate|Running|Sốbúttoán|Sốtiềnghi|Sốdưthamchiếu|Nộidunggiaodịch|Thờigiangiaodịch|Ngàygiátrị/.test(tn)){
-        for(const i of L.it)if(i.s.length<30){if(/ghi\s*có|Credit/i.test(i.s))cC=i.x+i.w/2;else if(/ghi\s*nợ|Debit/i.test(i.s))cD=i.x+i.w/2;}
-        cur=null;
-      }else if(cur&&dateX!=null){
-        const w=L.it.filter(i=>i.x>dateX+30&&i.x<cur.balX-3&&!isDT(i.s)).map(i=>i.s).join(' ');
-        if(w)cur.words.push(w);
+      }else if(!dts.length&&/STT|Trans\.|CreditAmount|DebitAmount|ValueDate|Running|Sốbúttoán|Sốtiềnghi|Sốdưthamchiếu|Nộidunggiaodịch|Thờigiangiaodịch|Ngàygiátrị|Phátsinhnợ|Phátsinhcó/i.test(tn)){
+        for(const i of L.it)if(i.s.length<30){if(/ghi\s*có|phát\s*sinh\s*có|Credit/i.test(i.s))cC=i.x+i.w/2;else if(/ghi\s*nợ|phát\s*sinh\s*nợ|Debit/i.test(i.s))cD=i.x+i.w/2;}
+        cur=null;inT=true;
+      }else if(/Sốdưngày|Balanceasat|Sốdưcuốikỳ/i.test(tn)&&inT){cur=null;done=true;}
+      else if(dateX!=null&&!done){
+        const lim=cur&&cur.stt?cur.balX-3:(amtLeft()!=null?amtLeft():(cur?cur.balX-3:1e9));
+        const w=L.it.filter(i=>i.x>dateX+30&&i.x<lim&&!isDT(i.s)).map(i=>i.s).join(' ');
+        if(!w)continue;
+        if(cur&&cur.stt)cur.words.push(w);else if(inT)orph.push({y:L.y,w});
       }
     }
+    for(const o of orph){
+      let b=null;for(const r of pageRows)if(!r.stt&&(!b||Math.abs(r.y-o.y)<Math.abs(b.y-o.y)))b=r;
+      if(b)(o.y>b.y?(b.pre=b.pre||[]):(b.post=b.post||[])).push(o.w);
+    }
+    for(const r of pageRows)if(r.pre||r.post)r.words=[...(r.pre||[]),...r.words,...(r.post||[])];
   }
   if(!rows.length)throw new Error(seen?'không nhận dạng được bảng giao dịch trong PDF (bố cục khác sổ phụ mẫu). Hãy dùng bản Excel.':'PDF không có lớp chữ (có thể là bản scan ảnh). Hãy dùng bản Excel.');
-  const open=(head.match(/Số dư đầu kỳ:\s*([\d,]+)/)||[])[1];
+  if(open==null){const o=(head.match(/Số dư đầu kỳ:\s*([\d,]+)/)||[])[1];if(o)open=toN(o);}
   const thr=cC!=null&&cD!=null?(cC+cD)/2:null,n=rows.length;
+  /* thứ tự sổ phụ: cũ nhất trước (tăng dần) hay mới nhất trước */
+  let asc=keyOf(rows[0].date)<keyOf(rows[n-1].date);
+  if(keyOf(rows[0].date)===keyOf(rows[n-1].date)&&open!=null&&rows[0].bal!=null&&rows[0].amt&&Math.abs(rows[0].bal-open)===rows[0].amt)asc=true;
   const tx=rows.map((r,i)=>{
-    const next=i<n-1?rows[i+1].bal:(open?toN(open):null);
+    const prev=asc?(i>0?rows[i-1].bal:open):(i<n-1?rows[i+1].bal:open);
     let type=null,amt=r.amt;
-    if(r.bal!=null&&next!=null&&r.bal!==next){
-      const d=r.bal-next;
+    if(r.bal!=null&&prev!=null&&r.bal!==prev){
+      const d=r.bal-prev;
       if(!amt||Math.abs(d)===amt){amt=Math.abs(d);type=d>0?'cr':'dr';}
     }
-    if(!type&&thr!=null&&amt)type=r.mid<thr?'cr':'dr';
+    if(!type&&thr!=null&&amt)type=r.mid<thr?(cC<cD?'cr':'dr'):(cC<cD?'dr':'cr');
     if(!type)throw new Error('không xác định được ghi có / ghi nợ ở giao dịch thứ '+(i+1)+' của PDF.');
-    return {idx:r.idx,id:'',date:r.date,cr:type==='cr'?amt:0,dr:type==='dr'?amt:0,content:r.words.join(' ').replace(/\s+/g,' ').trim()};
+    return {idx:r.idx,id:'',date:r.date,cr:type==='cr'?amt:0,dr:type==='dr'?amt:0,content:r.words.join(' ').replace(/\s+/g,' ').replace(/(\d-) (\d{4}\b)/g,'$1$2').trim()};
   });
-  return {tx,acct:(head.match(/Số tài khoản:\s*(\d+)/)||[])[1]||'',own:(head.match(/Số ĐKKD\/CMND\s*(\d+)/)||[])[1]||'',tot};
+  const acct=(head.match(/Số tài khoản:\s*(\d+)/)||head.match(/Account No\.?:?\s*(\d{6,})/)||[])[1]||'';
+  return {tx,acct,own:(head.match(/Số ĐKKD\/CMND\s*(\d+)/)||[])[1]||'',tot};
 }
 function match(content,list,own){
   const C=' '+norm(content)+' ',set=new Set(C.trim().split(' ')),CN=C.replace(/ /g,'');
@@ -358,6 +419,11 @@ function matchNV(content,party,list){
 }
 const nvFields=p=>({code:p.code,name:p.name,addr:p.dept||'',mst:'',nv:true,cmnd:p.cmnd||'',acctNo:p.acct||'',bankName:p.bankName||''});
 const keyOf=d=>{const[a,b,c]=d.split('/');return +c*10000+ +b*100+ +a;};
+/* tìm đối tác trong diễn giải trước; không thấy (hoặc chỉ khớp tương đối) thì tìm ở cột tên tài khoản đối ứng */
+function mt(t,list,own){
+  const a=match(t.content,list,own);if(a.p&&a.s>=90||!t.party||t.party===t.content)return a;
+  const b=match(t.party,list,own);return b.s>a.s?b:a;
+}
 function build(){
   const acct=$('#acct').value.trim();
   const pad=n=>String(n).padStart(4,'0');
@@ -368,20 +434,23 @@ function build(){
   for(const t of sorted){
     const N=norm(t.content),NS=N.replace(/ /g,'');
     if(t.cr>0){
-      const m=match(t.content+' '+(t.party||''),st.kh,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.cr,tkNo:'1121',code:'',name:'',addr:'',mst:''};
+      const m=mt(t,st.kh,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.cr,tkNo:'1121',code:'',name:'',addr:'',mst:''};
       if(e.p&&e.s>m.s)Object.assign(r,nvFields(e.p),{tkCo:'141',reason:'Thu hoàn tạm ứng của nhân viên',tag:e.s>=90?'ok':'maybe'});
       else if(m.p){Object.assign(r,{code:m.p.code,name:m.p.name,addr:m.p.addr,mst:m.p.mst,tkCo:'131',reason:'Thu tiền khách hàng (không theo hóa đơn)',tag:m.s>=90?'ok':'maybe'});}
-      else if(/NHAN LAI TU TAI KHOAN/.test(N))Object.assign(r,{tkCo:'515',reason:'Thu lãi tiền gửi',tag:'rule'});
+      else if(/NHAN LAI TU TAI KHOAN/.test(N)||/INTPD|INTERESTRUN|LAITIENGUI|TRALAITIENGUI/.test(NS))Object.assign(r,{tkCo:'515',reason:'Thu lãi tiền gửi',tag:'rule'});
       else if(/^NOP TIEN$/.test(N))Object.assign(r,{tkCo:'1111',reason:'Nộp tiền mặt vào tài khoản',tag:'rule'});
       else if(/PAYOO/.test(N))Object.assign(r,{tkCo:'131',reason:'Thu tiền khách hàng (không theo hóa đơn)',tag:'rule'});
       else Object.assign(r,{tkCo:'131',reason:'Thu tiền khách hàng (không theo hóa đơn)',tag:'none'});
       thu.push(r);
     }
     if(t.dr>0){
-      const m=match(t.content+' '+(t.party||''),st.ncc,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.dr,tkCo:'1121',code:'',name:'',addr:'',mst:''};
+      const m=mt(t,st.ncc,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.dr,tkCo:'1121',code:'',name:'',addr:'',mst:''};
       if(e.p&&e.s>m.s)Object.assign(r,nvFields(e.p),/LUONG/.test(NS)?{tkNo:'334',reason:'Chi trả lương nhân viên'}:{tkNo:'141',reason:'Chi tạm ứng cho nhân viên'},{tag:e.s>=90?'ok':'maybe'});
       else if(m.p)Object.assign(r,{code:m.p.code,name:m.p.name,addr:m.p.addr,mst:m.p.mst,tkNo:'331',reason:'Chi mua ngoài có hóa đơn',tag:m.s>=90?'ok':'maybe'});
       else if(/LUONG/.test(NS))Object.assign(r,{tkNo:'334',reason:'Chi trả lương nhân viên',tag:'rule'});
+      else if(/^VATTAX|THUEGTGT.*PHI|VATFOR/.test(NS))Object.assign(r,{tkNo:'1331',reason:'Thuế GTGT của phí ngân hàng',tag:'rule'});
+      else if(/THUNO.*VAY|LOANRECOVERY|TRANOVAY|TRAGOCVAY|TATTOANKHOANVAY|TATTOANTAIKHOANVAY/.test(NS))Object.assign(r,{tkNo:'341',reason:'Trả nợ vay ngân hàng',tag:'rule'});
+      else if(/^DNCT|^DN-?PHI|PHIDUYTRI|PHICHUYENTIEN|PHISMS|BANKFEE|CHARGE/.test(NS))Object.assign(r,{tkNo:'6427',reason:'Phí ngân hàng',tag:'rule'});
       else if(/BHXH|BAOHIEM/.test(NS))Object.assign(r,{tkNo:'3383',reason:'Nộp bảo hiểm xã hội',tag:'rule'});
       else if(/NTDT|KBNN|NOPTHUE|NGANSACH/.test(NS))Object.assign(r,{tkNo:/TM 1701/.test(N)?'3331':'3338',reason:'Nộp thuế vào ngân sách nhà nước',tag:'rule'});
       else Object.assign(r,{tkNo:'331',reason:'Chi mua ngoài có hóa đơn',tag:'none'});
@@ -794,7 +863,8 @@ async function onUpload(t,f){
       setDrop('tx',f.name+' — '+r.tx.length+' giao dịch trong file; đang dùng '+tx.length+' giao dịch',true);
       $('#go').disabled=false;txInfo();
       await saveStatement(f,r,isPdf,mode);
-      note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' sổ phụ. Vào "Xử lý dữ liệu → Tạo phiếu thu / chi tiền gửi" để lập phiếu.');
+      if(r.lost)note('Đã đọc '+r.tx.length+' giao dịch, nhưng '+r.lost+' giao dịch không tách được diễn giải vì file Excel này được chuyển từ PDF (diễn giải cả trang dồn vào một ô). Để có đủ diễn giải, anh/chị nên tải thẳng file PDF sổ phụ gốc.',1);
+      else note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' sổ phụ. Vào "Xử lý dữ liệu → Tạo phiếu thu / chi tiền gửi" để lập phiếu.');
     }else{
       const parsed=PARSE[t](await readAoa(f,RE[t],RAWT[t]));
       if(!parsed.length)throw new Error('không đọc được dòng dữ liệu nào.');
