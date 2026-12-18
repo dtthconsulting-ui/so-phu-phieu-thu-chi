@@ -51,6 +51,7 @@ td input{width:100%;min-width:60px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal.hide{display:none}
 .mbox{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.act{width:100%;border-collapse:collapse;margin-top:6px}.act th{font-size:12px;color:var(--mut);text-align:left;font-weight:500;padding:2px 4px}.act td{padding:2px 4px}.act input{width:100%}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}.fg input{width:100%}
 .list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.list button{text-align:left}.list button.on{background:var(--okb);color:var(--ok);border-color:var(--ok)}
 button.sm{padding:3px 9px;font-size:12px}
@@ -93,8 +94,10 @@ a.btnl{display:inline-block;background:var(--ac);color:#fff;border-radius:7px;pa
 <div class="view" id="v-bank">
 <section class="card"><h2>Tạo phiếu thu / chi tiền gửi</h2><p class="sub" id="txinfo"></p>
 <div class="row">
-<label>Số tài khoản ngân hàng<input id="acct" placeholder="tự nhận từ sổ phụ"></label>
+<label>Tài khoản ngân hàng<select id="acctSel"></select></label>
+<label>Số tài khoản<input id="acct" placeholder="tự nhận từ sổ phụ"></label>
 <label>Tên ngân hàng<input id="bank" placeholder="VD: Ngân hàng TMCP ..."></label>
+<label>TK kế toán<input id="tk" value="1121" size="6"></label>
 <label>Tiền tố phiếu thu<input id="pt" value="PT" size="6"></label>
 <label>Tiền tố phiếu chi<input id="pc" value="UNC" size="6"></label>
 <label>Số bắt đầu<input id="st" type="number" value="1" min="1" style="width:80px"></label>
@@ -274,7 +277,7 @@ function parseTx(aoa){
   const flat=aoa.slice(0,hi).flat().map(String).join(' | ');
   const acct=(flat.match(/(?:Số tài khoản|Tài khoản|Account No\.?|Account number)[^:\d|]{0,20}:\s*(\d{6,20})/i)||[])[1]||'';
   const own=(flat.match(/(?:Số ĐKKD\/CMND|Mã số thuế|Tax code)[^:\d|]{0,20}:?\s*(\d{10}(?:-?\d{3})?)/i)||[])[1]||'';
-  return {tx,acct,own,tot,lost};
+  return {tx,acct,own,tot,lost,bank:guessBank(flat)};
 }
 /* tách khối diễn giải dồn nhiều dòng thành từng giao dịch: nối dòng bị ngắt, tách dòng bị dính */
 function splitDesc(lines){
@@ -380,7 +383,7 @@ async function parsePdf(file){
     return {idx:r.idx,id:'',date:r.date,cr:type==='cr'?amt:0,dr:type==='dr'?amt:0,content:r.words.join(' ').replace(/\s+/g,' ').replace(/(\d-) (\d{4}\b)/g,'$1$2').trim()};
   });
   const acct=(head.match(/Số tài khoản:\s*(\d+)/)||head.match(/Account No\.?:?\s*(\d{6,})/)||[])[1]||'';
-  return {tx,acct,own:(head.match(/Số ĐKKD\/CMND\s*(\d+)/)||[])[1]||'',tot};
+  return {tx,acct,own:(head.match(/Số ĐKKD\/CMND\s*(\d+)/)||[])[1]||'',tot,bank:guessBank(head)};
 }
 function match(content,list,own){
   const C=' '+norm(content)+' ',set=new Set(C.trim().split(' ')),CN=C.replace(/ /g,'');
@@ -425,7 +428,7 @@ function mt(t,list,own){
   const b=match(t.party,list,own);return b.s>a.s?b:a;
 }
 function build(){
-  const acct=$('#acct').value.trim();
+  const acct=$('#acct').value.trim(),tk=$('#tk').value.trim()||'1121';st.tk0=tk;
   const pad=n=>String(n).padStart(4,'0');
   const sorted=[...st.tx].sort((a,b)=>keyOf(a.date)-keyOf(b.date)||b.idx-a.idx);
   const thu=[],chi=[];
@@ -434,7 +437,7 @@ function build(){
   for(const t of sorted){
     const N=norm(t.content),NS=N.replace(/ /g,'');
     if(t.cr>0){
-      const m=mt(t,st.kh,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.cr,tkNo:'1121',code:'',name:'',addr:'',mst:''};
+      const m=mt(t,st.kh,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.cr,tkNo:tk,code:'',name:'',addr:'',mst:''};
       if(e.p&&e.s>m.s)Object.assign(r,nvFields(e.p),{tkCo:'141',reason:'Thu hoàn tạm ứng của nhân viên',tag:e.s>=90?'ok':'maybe'});
       else if(m.p){Object.assign(r,{code:m.p.code,name:m.p.name,addr:m.p.addr,mst:m.p.mst,tkCo:'131',reason:'Thu tiền khách hàng (không theo hóa đơn)',tag:m.s>=90?'ok':'maybe'});}
       else if(/NHAN LAI TU TAI KHOAN/.test(N)||/INTPD|INTERESTRUN|LAITIENGUI|TRALAITIENGUI/.test(NS))Object.assign(r,{tkCo:'515',reason:'Thu lãi tiền gửi',tag:'rule'});
@@ -444,7 +447,7 @@ function build(){
       thu.push(r);
     }
     if(t.dr>0){
-      const m=mt(t,st.ncc,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.dr,tkCo:'1121',code:'',name:'',addr:'',mst:''};
+      const m=mt(t,st.ncc,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.dr,tkCo:tk,code:'',name:'',addr:'',mst:''};
       if(e.p&&e.s>m.s)Object.assign(r,nvFields(e.p),/LUONG/.test(NS)?{tkNo:'334',reason:'Chi trả lương nhân viên'}:{tkNo:'141',reason:'Chi tạm ứng cho nhân viên'},{tag:e.s>=90?'ok':'maybe'});
       else if(m.p)Object.assign(r,{code:m.p.code,name:m.p.name,addr:m.p.addr,mst:m.p.mst,tkNo:'331',reason:'Chi mua ngoài có hóa đơn',tag:m.s>=90?'ok':'maybe'});
       else if(/LUONG/.test(NS))Object.assign(r,{tkNo:'334',reason:'Chi trả lương nhân viên',tag:'rule'});
@@ -761,7 +764,32 @@ const closeM=()=>$('#modal').classList.add('hide');
 const TY={kh:['Danh sách khách hàng','khách hàng'],ncc:['Danh sách nhà cung cấp','nhà cung cấp'],nv:['Danh sách nhân viên','nhân viên'],nvl:['Danh sách nguyên vật liệu','nguyên vật liệu'],dm:['Định mức nguyên vật liệu','dòng định mức'],bh:['Báo cáo bán hàng','dòng bán hàng'],tx:['Sổ phụ ngân hàng','giao dịch']};
 const D={kh:[],ncc:[],nv:[],nvl:[],dm:[],bh:[]};
 function setDrop(w,t,ok){const b=$('#d-'+w);if(!b)return;b.querySelector('span').textContent=t;b.classList.toggle('done',ok);}
-function meta(){const c=st.co;$('#coName').textContent=c?c.name:'Chưa khai báo công ty';$('#coMeta').textContent=c?[c.mst&&'MST '+c.mst,c.acct&&'TK '+c.acct,c.bank].filter(Boolean).join(' • '):'';}
+/* mỗi công ty có nhiều tài khoản ngân hàng: {no, bank, tk} (tk = tài khoản kế toán, VD 1121, 11211, 11212) */
+function accts(c){if(!c)return[];if(Array.isArray(c.accts))return c.accts;return c.acct?[{no:c.acct,bank:c.bank||'',tk:'1121'}]:[];}
+const acNo=x=>String(x||'').replace(/\D/g,'');
+function findAcct(no){const n=acNo(no);return n?accts(st.co).find(a=>acNo(a.no)===n):null;}
+function renderAcctSel(sel){
+  const l=accts(st.co),cur=sel!=null?sel:$('#acct').value;
+  $('#acctSel').innerHTML=l.map((a,i)=>`<option value="${i}">${esc(a.no+(a.bank?' — '+a.bank:'')+' ('+(a.tk||'1121')+')')}</option>`).join('')+'<option value="">Khác (nhập tay)</option>';
+  const f=findAcct(cur);$('#acctSel').value=f?String(l.indexOf(f)):(l.length&&!cur?'0':'');
+  if(f||(!cur&&l.length))useAcct(f||l[0]);
+}
+/* đổi tài khoản khi đã lập phiếu: chỉ đổi TK ngân hàng trên các phiếu, giữ nguyên chỉnh sửa của người dùng */
+function retk(){const n=$('#tk').value.trim()||'1121',o=st.tk0;if(!o||o===n||!(st.thu||[]).length&&!(st.chi||[]).length){st.tk0=st.tk0&&n;return;}
+  (st.thu||[]).forEach(r=>{if(r.tkNo===o)r.tkNo=n;});(st.chi||[]).forEach(r=>{if(r.tkCo===o)r.tkCo=n;});st.tk0=n;render();}
+function useAcct(a){$('#acct').value=a?a.no:'';$('#bank').value=a?a.bank||'':'';$('#tk').value=a&&a.tk||'1121';}
+async function saveAccts(l){if(!can('co')||!st.co)return;const c={...st.co,accts:l,acct:l[0]?l[0].no:'',bank:l[0]?l[0].bank:''};st.co=c;await sSet('co_'+c.id,c);meta();}
+/* nhận tài khoản từ sổ phụ: có trong danh sách thì chọn, chưa có thì thêm vào danh sách của công ty */
+async function pickAcct(no,bank){
+  if(!no)return'';const f=findAcct(no);
+  if(f){renderAcctSel(f.no);return'';}
+  if(!can('co')){renderAcctSel(no);$('#acct').value=no;if(bank)$('#bank').value=bank;return'';}
+  await saveAccts(accts(st.co).concat([{no,bank:bank||'',tk:'1121'}]));renderAcctSel(no);
+  return' Đã thêm tài khoản '+no+(bank?' ('+bank+')':'')+' vào danh sách tài khoản của công ty.';
+}
+const BANKS=[[/eximbank|ngân hàng tmcp xuất nhập khẩu/i,'Eximbank'],[/vietcombank|ngoại thương/i,'Vietcombank'],[/vietinbank|công thương/i,'VietinBank'],[/bidv|đầu tư và phát triển/i,'BIDV'],[/agribank|nông nghiệp và phát triển nông thôn/i,'Agribank'],[/techcombank|kỹ thương/i,'Techcombank'],[/\bmb\s?bank|ngân hàng tmcp quân đội|military commercial/i,'MB Bank'],[/vpbank|việt nam thịnh vượng/i,'VPBank'],[/acb\b|á châu/i,'ACB'],[/sacombank|sài gòn thương tín/i,'Sacombank'],[/tpbank|tiên phong/i,'TPBank'],[/hdbank/i,'HDBank'],[/shb\b|sài gòn - hà nội|sài gòn – hà nội/i,'SHB'],[/vib\b|quốc tế việt nam/i,'VIB'],[/msb\b|hàng hải/i,'MSB'],[/ocb\b|phương đông/i,'OCB'],[/seabank|đông nam á/i,'SeABank'],[/lpbank|lienvietpostbank|lộc phát/i,'LPBank']];
+const guessBank=t=>{t=String(t||'').normalize('NFC');for(const[re,n]of BANKS)if(re.test(t))return n;return'';};
+function meta(){const c=st.co,n=accts(c).length;$('#coName').textContent=c?c.name:'Chưa khai báo công ty';$('#coMeta').textContent=c?[c.mst&&'MST '+c.mst,n&&(n>1?n+' tài khoản ngân hàng':'TK '+accts(c)[0].no),n===1&&accts(c)[0].bank].filter(Boolean).join(' • '):'';}
 function showView(v){if((v==='bank'||v==='prod')&&!can(v))v='cat';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.mb').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(v==='prod')prodStatus();scrollTo(0,0);}
 function renderCards(){
   $('#cards').innerHTML=Object.keys(TY).map(t=>`<div class="drop" id="d-${t}"><b>${TY[t][0]}</b><div class="modes"><label><input type="radio" name="m-${t}" value="fill"> Điền vào dữ liệu đã có</label><label><input type="radio" name="m-${t}" value="new" checked> Tải mới dữ liệu</label></div><input type="file" accept="${t==='tx'?'.xls,.xlsx,.pdf':'.xls,.xlsx'}" data-w="${t}"><span>Chưa tải</span>${t==='tx'?'':`<div class="lk"><button class="lnk" data-act="ds-cur" data-id="${t}">Tải dữ liệu hiện có</button><button class="lnk" data-act="ds-tpl" data-id="${t}">Tải file mẫu</button></div>`}</div>`).join('');
@@ -790,15 +818,21 @@ function mergeRows(t,cur,add){
   const k=r=>[r[2],r[9],r[12],r[13],r[0]].join('|'),s=new Set(cur.map(k));return cur.concat(add.filter(r=>!s.has(k(r))));
 }
 function coForm(c,first){
-  const F=[['name','Tên công ty'],['mst','Mã số thuế'],['acct','Số tài khoản ngân hàng'],['bank','Tên ngân hàng'],['pt','Tiền tố phiếu thu'],['pc','Tiền tố phiếu chi']];
-  modal(`<h2>${c?'Sửa thông tin công ty':'Thêm công ty'}</h2>${first?'<p class="msg">Hãy khai báo công ty đầu tiên để bắt đầu.</p>':''}<div class="fg">${F.map(([k,l])=>`<label>${l}<input id="f-${k}" value="${esc(c?c[k]:k==='pt'?'PT':k==='pc'?'UNC':'')}"></label>`).join('')}</div><p class="msg er" id="f-er"></p><div class="row"><button data-act="co-ok" data-id="${c?c.id:''}">Lưu</button>${first?'':'<button class="sec" data-act="close">Hủy</button>'}${c?'<button class="sec" data-act="co-del" data-id="'+c.id+'">Xóa công ty</button>':''}</div>`);
+  const F=[['name','Tên công ty'],['mst','Mã số thuế'],['pt','Tiền tố phiếu thu'],['pc','Tiền tố phiếu chi']],l=accts(c);
+  modal(`<h2>${c?'Sửa thông tin công ty':'Thêm công ty'}</h2>${first?'<p class="msg">Hãy khai báo công ty đầu tiên để bắt đầu.</p>':''}<div class="fg">${F.map(([k,l])=>`<label>${l}<input id="f-${k}" value="${esc(c?c[k]:k==='pt'?'PT':k==='pc'?'UNC':'')}"></label>`).join('')}</div>
+  <h3 style="margin:14px 0 2px;font-size:14px">Tài khoản ngân hàng</h3><p class="msg">Mỗi tài khoản có thể hạch toán vào một TK kế toán riêng (VD 11211, 11212). Tài khoản mới trong sổ phụ cũng được tự thêm vào đây.</p>
+  <table class="act"><thead><tr><th>Số tài khoản</th><th>Ngân hàng</th><th style="width:90px">TK kế toán</th><th style="width:40px"></th></tr></thead><tbody id="f-ac">${(l.length?l:[{no:'',bank:'',tk:'1121'}]).map(acRow).join('')}</tbody></table>
+  <button class="lnk" data-act="ac-add">+ Thêm tài khoản</button><p class="msg er" id="f-er"></p><div class="row"><button data-act="co-ok" data-id="${c?c.id:''}">Lưu</button>${first?'':'<button class="sec" data-act="close">Hủy</button>'}${c?'<button class="sec" data-act="co-del" data-id="'+c.id+'">Xóa công ty</button>':''}</div>`);
 }
+const acRow=a=>`<tr><td><input class="ac-no" value="${esc(a.no||'')}" placeholder="VD 88826889"></td><td><input class="ac-bank" value="${esc(a.bank||'')}" placeholder="VD Eximbank"></td><td><input class="ac-tk" value="${esc(a.tk||'1121')}"></td><td><button class="lnk" data-act="ac-rm" title="Xóa tài khoản">✕</button></td></tr>`;
 async function coSave(id){
   if(!can('co')){$('#f-er').textContent='Bạn không có quyền thêm / sửa công ty.';return;}
   const v=k=>$('#f-'+k).value.trim(),name=v('name');
   if(!name){$('#f-er').textContent='Vui lòng nhập tên công ty.';return;}
   const old=id?S.docs['co_'+id]:null,cid=id||'c'+Date.now().toString(36);
-  await sSet('co_'+cid,{id:cid,name,mst:v('mst'),acct:v('acct'),bank:v('bank'),pt:v('pt')||'PT',pc:v('pc')||'UNC',at:old?old.at:Date.now(),by:old?old.by||'':A.uid||''});
+  const ac=[...document.querySelectorAll('#f-ac tr')].map(r=>({no:r.querySelector('.ac-no').value.trim(),bank:r.querySelector('.ac-bank').value.trim(),tk:r.querySelector('.ac-tk').value.trim()||'1121'})).filter(a=>a.no);
+  const dup=ac.find((a,i)=>ac.findIndex(b=>acNo(b.no)===acNo(a.no))!==i);if(dup){$('#f-er').textContent='Số tài khoản '+dup.no+' bị trùng.';return;}
+  await sSet('co_'+cid,{id:cid,name,mst:v('mst'),accts:ac,acct:ac[0]?ac[0].no:'',bank:ac[0]?ac[0].bank:'',pt:v('pt')||'PT',pc:v('pc')||'UNC',at:old?old.at:Date.now(),by:old?old.by||'':A.uid||''});
   closeM();loadCompany(cid);
 }
 async function delFiles(rec){await sDel('f_'+rec.sid);if(rec.assetId&&S.assets)try{await S.assets.delete(rec.assetId);}catch(e){}}
@@ -812,11 +846,11 @@ async function coDel(id,b){
   if(l.length)loadCompany(l[0].id);
   else{st.co=null;for(const t in D){D[t]=[];}st.kh=[];st.ncc=[];st.nv=[];st.tx=[];meta();renderSaved();$('#res').classList.add('hide');$('#go').disabled=true;$('#dl-all').disabled=true;coForm(null,true);}
 }
-function swForm(){modal('<h2>Chuyển công ty</h2><div class="list">'+cos().map(c=>`<button class="sec ${st.co&&st.co.id===c.id?'on':''}" data-act="sw" data-id="${c.id}"><b>${esc(c.name)}</b><br><small>${esc([c.mst&&'MST '+c.mst,c.acct].filter(Boolean).join(' • '))}</small></button>`).join('')+'</div><div class="row"><button class="sec" data-act="close">Đóng</button></div>');}
+function swForm(){modal('<h2>Chuyển công ty</h2><div class="list">'+cos().map(c=>`<button class="sec ${st.co&&st.co.id===c.id?'on':''}" data-act="sw" data-id="${c.id}"><b>${esc(c.name)}</b><br><small>${esc([c.mst&&'MST '+c.mst,...accts(c).map(a=>a.no+(a.bank?' '+a.bank:''))].filter(Boolean).join(' • '))}</small></button>`).join('')+'</div><div class="row"><button class="sec" data-act="close">Đóng</button></div>');}
 function loadCompany(id){
   const c=S.docs['co_'+id];if(!c)return;
   st.co=c;st.tx=[];st.thu=[];st.chi=[];st.tot=null;st.own=c.mst||'';st.prod=null;
-  meta();$('#acct').value=c.acct||'';$('#bank').value=c.bank||'';$('#pt').value=c.pt||'PT';$('#pc').value=c.pc||'UNC';
+  meta();$('#acct').value='';renderAcctSel('');$('#pt').value=c.pt||'PT';$('#pc').value=c.pc||'UNC';
   for(const t of Object.keys(D)){D[t]=dsLoad(t,id).rows;applyDS(t);setDrop(t,dsInfo(t),!!D[t].length);}
   setDrop('tx','Chưa tải (.xls / .xlsx / .pdf)',false);
   $('#go').disabled=true;$('#dl-all').disabled=true;$('#res').classList.add('hide');$('#pres').classList.add('hide');txInfo();note('');
@@ -859,12 +893,12 @@ async function onUpload(t,f){
       const isPdf=/\.pdf$/i.test(f.name),r=isPdf?await parsePdf(f):parseTx(await readAoa(f,null,1));
       let tx=r.tx;
       if(mode==='fill'&&st.tx.length){const k=x=>[x.date,x.cr,x.dr,x.content].join('|'),s=new Set(st.tx.map(k)),base=Math.max(...st.tx.map(x=>x.idx))+1;tx=st.tx.concat(tx.filter(x=>!s.has(k(x))).map(x=>({...x,idx:x.idx+base})));}
-      st.tx=tx;st.tot=mode==='fill'?null:r.tot;st.own=st.co.mst||r.own;if(r.acct)$('#acct').value=r.acct;
+      st.tx=tx;st.tot=mode==='fill'?null:r.tot;st.own=st.co.mst||r.own;const addMsg=await pickAcct(r.acct,r.bank);
       setDrop('tx',f.name+' — '+r.tx.length+' giao dịch trong file; đang dùng '+tx.length+' giao dịch',true);
       $('#go').disabled=false;txInfo();
       await saveStatement(f,r,isPdf,mode);
       if(r.lost)note('Đã đọc '+r.tx.length+' giao dịch, nhưng '+r.lost+' giao dịch không tách được diễn giải vì file Excel này được chuyển từ PDF (diễn giải cả trang dồn vào một ô). Để có đủ diễn giải, anh/chị nên tải thẳng file PDF sổ phụ gốc.',1);
-      else note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' sổ phụ. Vào "Xử lý dữ liệu → Tạo phiếu thu / chi tiền gửi" để lập phiếu.');
+      else note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' sổ phụ.'+addMsg+' Vào "Xử lý dữ liệu → Tạo phiếu thu / chi tiền gửi" để lập phiếu.');
     }else{
       const parsed=PARSE[t](await readAoa(f,RE[t],RAWT[t]));
       if(!parsed.length)throw new Error('không đọc được dòng dữ liệu nào.');
@@ -886,7 +920,7 @@ function openSt(k){
   const rec=S.docs[k];if(!rec)return;
   if(!rec.rows){note('Sổ phụ này quá lớn nên chỉ lưu file gốc; hãy tải file gốc rồi tải lên lại.',1);return;}
   st.tx=JSON.parse(rec.rows).map((r,i)=>({idx:r[5]!=null?r[5]:i,id:'',date:r[0],cr:r[1],dr:r[2],content:r[3],party:r[4]||''}));
-  st.tot=rec.tot?JSON.parse(rec.tot):null;st.own=st.co.mst||rec.own;if(rec.acct)$('#acct').value=rec.acct;
+  st.tot=rec.tot?JSON.parse(rec.tot):null;st.own=st.co.mst||rec.own;if(rec.acct)renderAcctSel(rec.acct);
   setDrop('tx',rec.name+' — '+rec.n+' giao dịch (đã lưu)',true);$('#go').disabled=false;txInfo();
   showView('bank');note('Đã mở lại sổ phụ "'+rec.name+'". Bấm "Lập phiếu tự động" để ghép.');
 }
@@ -935,7 +969,10 @@ async function delFile(k,b){
 const dsFile=(t,suf)=>slug(TY[t][0])+'_'+slug(st.co?st.co.name:'')+suf+'.xlsx';
 document.addEventListener('change',async e=>{
   const el=e.target;
-  if(['acct','bank','pt','pc'].includes(el.id)&&st.co){updCo(el.id,el.value.trim());return;}
+  if(['pt','pc'].includes(el.id)&&st.co){updCo(el.id,el.value.trim());return;}
+  if(el.id==='acctSel'){const l=accts(st.co);if(el.value!=='')useAcct(l[+el.value]);else{$('#acct').value='';$('#bank').value='';$('#tk').value='1121';$('#acct').focus();}retk();return;}
+  if(el.id==='acct'){const f=findAcct(el.value);if(f)renderAcctSel(f.no);else $('#acctSel').value='';return;}
+  if(el.id==='tk'){retk();return;}
   if(el.dataset.um){const u=UM[el.dataset.um];if(!u)return;
     if(el.dataset.p){u.perm=u.perm||{};u.perm[el.dataset.p]=el.checked;}
     else{const c=el.dataset.c,l=new Set(u.cos||[]);el.checked?l.add(c):l.delete(c);u.cos=[...l];}
@@ -966,6 +1003,8 @@ document.addEventListener('click',e=>{
   else if(a==='pw-ok')pwSubmit(id);else if(a==='pw-out')pwLogout();else if(a==='pw-focus'){const f=$('#pw1');if(f)f.focus();}
   else if(a==='pw-change')modal('<h2>Đổi mật khẩu</h2>'+pwForm('change'));
   else if(a==='close')closeM();else if(a==='sw'){closeM();loadCompany(id);}
+  else if(a==='ac-add')$('#f-ac').insertAdjacentHTML('beforeend',acRow({tk:'1121'}));
+  else if(a==='ac-rm')b.closest('tr').remove();
   else if(a==='co-ok')coSave(id);else if(a==='co-del')coDel(id,b);
   else if(a==='st-open')openSt(id);else if(a==='fl-dl')dlFile(id);else if(a==='st-xls')dlStXls(id);else if(a==='fl-del')delFile(id,b);
   else if(a==='ds-cur'){if(!D[id].length){note('Chưa có dữ liệu '+TY[id][0].toLowerCase()+' để tải về.',1);return;}sf(dsFile(id,''),aoaXlsx([HD[id],...D[id]],HD[id].map(()=>20)),'#msg');}
