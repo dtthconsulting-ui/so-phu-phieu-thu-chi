@@ -13,7 +13,6 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
 .sub{color:var(--mut);margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
@@ -73,26 +72,106 @@ a.btnl{display:inline-block;background:var(--ac);color:#fff;border-radius:7px;pa
 .ck{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px}.ck label{display:flex;gap:5px;align-items:center}.ck small{width:100%;color:var(--mut)}
 .login{max-width:380px}.login label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);margin-bottom:8px}.login input{width:100%;padding:8px 10px}
 .help h3{font-size:14px;margin:14px 0 6px}.help ol{padding-left:22px;margin:0}.help li{margin-bottom:8px}
+.shell{display:flex;min-height:100vh}.shell.hide{display:none}
+.side{width:252px;flex:none;background:#0f2a4a;color:#dbe6f5;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;padding:14px 10px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 12px}.brand b{display:block;font-size:15px;color:#fff;line-height:1.25}.brand small{display:block;font-size:11px;opacity:.75}
+.logo{width:36px;height:36px;flex:none;border-radius:9px;background:#1f6feb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.5px}
+.cobox{background:rgba(255,255,255,.07);border-radius:10px;padding:10px;margin-bottom:8px}.cobox small{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;opacity:.7}.cobox b{display:block;color:#fff;font-size:13.5px;line-height:1.3;margin:2px 0}.cobox span{display:block;font-size:11.5px;opacity:.8}.cobox .lnk{color:#8cc4ff;padding:6px 12px 0 0}
+.snav .sg{margin-bottom:6px}.snav small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.55;padding:8px 8px 3px}
+.snav .mb{display:block;width:100%;text-align:left;background:transparent;color:#dbe6f5;border:0;border-radius:7px;padding:6px 10px;font-weight:500}
+.snav .mb:hover{background:rgba(255,255,255,.08)}.snav .mb.on{background:#1f6feb;color:#fff}.snav .mb.hide{display:none}
+.sync{font-size:11px;opacity:.6;margin:auto 0 0;padding:8px}
+.mainc{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.top .tt{flex:1;min-width:160px}.top small{color:var(--mut);font-size:11.5px}.top h1{font-size:18px;margin:0}
+#b-menu{display:none}
+main{max-width:1280px;width:100%;padding:16px 20px 48px}
+#msg:empty{display:none}#msg{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:var(--card);border:1px solid var(--bd)}#msg.er{border-color:var(--er)}
+.ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:8px}.ph .sub{margin-bottom:6px}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0f2a4a,#1f6feb)}.gate.hide{display:none}
+.gbox{background:var(--card);border-radius:14px;padding:24px;width:100%;max-width:440px;box-shadow:0 20px 50px rgba(0,0,0,.25)}.gbox.wide{max-width:980px}
+.gbox .brand b{color:var(--tx)}.gbox .brand small{color:var(--mut);opacity:1}.brand.big b{font-size:18px}.gbox .login{max-width:none}
+.phd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.cogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;max-height:60vh;overflow:auto;padding:2px}
+.coc{text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:12px;font-weight:400;display:flex;flex-direction:column;gap:3px;position:relative}
+.coc:hover{border-color:var(--ac);box-shadow:0 2px 10px rgba(31,111,235,.15)}.coc.on{border-color:var(--ac);border-width:2px}
+.coc b{font-size:14px;padding-right:80px}.coc small{color:var(--mut)}.coc span{font-size:12px;color:var(--mut)}.coc em{position:absolute;top:10px;right:10px;font-size:10.5px;font-style:normal;color:var(--ac);font-weight:600}
+.empty{padding:24px;color:var(--mut);border:1px dashed var(--bd);border-radius:10px;text-align:center;grid-column:1/-1}
+.steps{display:flex;flex-direction:column;gap:12px}.step{display:flex;gap:14px;border:1px solid var(--bd);border-radius:10px;padding:12px 14px}.step .no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.step h3{margin:2px 0 4px;font-size:14px}.step p{margin:0 0 8px}
+input.bad{border-color:var(--er)!important;background:var(--erb)}
+select{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 6px}
+@media(max-width:860px){.side{position:fixed;left:0;top:0;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.3)}.side.open{transform:none}#b-menu{display:inline-block}.top{padding:10px 12px}main{padding:12px}}
+
 </style>
 </head>
 <body>
-<main>
-<section class="card bar"><div><small>Công ty đang làm việc</small><b id="coName">Chưa khai báo công ty</b><span id="coMeta"></span><span id="sync"></span></div><div class="acts"><span class="acts" id="auth"></span><button class="sec" id="b-sw">Chuyển công ty</button><button class="sec" id="b-add">Thêm công ty</button><button class="sec" id="b-edit">Sửa thông tin</button></div></section>
-<section class="card hide" id="gate"></section>
-<nav class="menu">
-<div class="mg"><small>Tải danh mục</small><div class="mr"><button class="mb on" data-v="cat">Tải danh mục</button></div></div>
-<div class="mg"><small>Xử lý dữ liệu</small><div class="mr"><button class="mb" data-v="bank">Tạo phiếu thu / chi tiền gửi</button><button class="mb" data-v="prod">Tạo LSX, PN, PX</button></div></div>
-<div class="mg"><small>Trợ giúp</small><div class="mr"><button class="mb" data-v="help">Hướng dẫn sử dụng</button></div></div>
+<div id="gate" class="gate hide"><div class="gbox"><div class="brand big"><span class="logo">KT</span><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → Phiếu thu / chi, LSX, PN, PX</small></div></div><div id="gate-in"></div></div></div>
+
+<div id="picker" class="gate hide"><div class="gbox wide">
+<div class="phd"><div class="brand"><span class="logo">KT</span><div><b>Chọn công ty làm việc</b><small id="pk-who"></small></div></div><div class="acts" id="pk-auth"></div></div>
+<div class="row" style="margin:6px 0 12px"><input id="pk-q" placeholder="Tìm theo tên, mã số thuế, số tài khoản…" style="flex:1;min-width:220px;padding:8px 10px"><button id="pk-add" class="hide">+ Thêm công ty</button></div>
+<div id="pk-list" class="cogrid"></div><p class="msg" id="pk-msg"></p>
+</div></div>
+
+<div id="app" class="shell hide">
+<aside class="side" id="side">
+<div class="brand"><span class="logo">KT</span><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ → Phiếu thu / chi</small></div></div>
+<div class="cobox"><small>Công ty đang làm việc</small><b id="coName">Chưa chọn công ty</b><span id="coMeta"></span><div class="lk"><button class="lnk" id="b-sw">Đổi công ty</button><button class="lnk" id="b-edit">Sửa thông tin</button></div></div>
+<nav class="snav" id="snav">
+<div class="sg"><small>Danh mục</small>
+<button class="mb" data-v="cat-kh">Khách hàng</button>
+<button class="mb" data-v="cat-ncc">Nhà cung cấp</button>
+<button class="mb" data-v="cat-nv">Nhân viên</button>
+<button class="mb" data-v="cat-nvl">Vật tư hàng hóa</button>
+<button class="mb" data-v="cat-dm">Định mức nguyên vật liệu</button>
+<button class="mb" data-v="ac">Tài khoản ngân hàng</button>
+<button class="mb" data-v="cat-tk">Tài khoản hạch toán</button>
+</div>
+<div class="sg"><small>Nhập liệu</small>
+<button class="mb" data-v="tx">Sổ phụ ngân hàng</button>
+<button class="mb" data-v="cat-bh">Báo cáo bán hàng</button>
+<button class="mb" data-v="bank" data-need="bank">Lập phiếu thu / chi tiền gửi</button>
+<button class="mb" data-v="prod" data-need="prod">Lập LSX, PN, PX</button>
+</div>
+<div class="sg"><small>Báo cáo</small>
+<button class="mb" data-v="rp">Kết quả đã lập</button>
+<button class="mb" data-v="files">File đã tải lên</button>
+</div>
+<div class="sg"><small>Hướng dẫn</small>
+<button class="mb" data-v="help">Hướng dẫn từng bước</button>
+</div>
 </nav>
+<p class="sync" id="sync"></p>
+</aside>
+<div class="mainc">
+<header class="top"><button class="sec sm" id="b-menu" title="Menu">☰</button><div class="tt"><small id="crumb"></small><h1 id="ptitle"></h1></div><div class="acts" id="auth"></div></header>
+<main>
 <p class="msg" id="msg"></p>
 
-<div class="view on" id="v-cat">
-<section class="card"><h2>Tải danh mục</h2><p class="sub">Mỗi loại dữ liệu có hai cách nạp: <b>Điền vào dữ liệu đã có</b> (thêm bản ghi mới, cập nhật bản ghi trùng mã) hoặc <b>Tải mới dữ liệu</b> (thay thế toàn bộ). Dữ liệu lưu riêng cho từng công ty và được xử lý ngay trên trình duyệt.</p><div class="grid" id="cards"></div></section>
-<section class="card"><h2>File đã lưu</h2><p class="msg">Các file đã tải lên được lưu theo công ty. Bấm <b>Tải về</b> để lấy lại file đã upload. Xóa file ở đây không xóa dữ liệu danh mục đang dùng.</p><div class="wrap" id="saved"></div><p class="msg" id="smsg"></p></section>
+<div class="view" id="v-cat">
+<section class="card"><div class="ph"><div><h2 id="cat-h"></h2><p class="sub" id="cat-sub"></p></div><div class="acts" id="cat-acts"></div></div>
+<div id="cat-drop"></div>
+<div class="row"><input id="cat-q" placeholder="Tìm trong danh mục…" style="min-width:260px"><span class="msg" id="cat-n" style="margin:0"></span></div>
+<div class="wrap" id="cat-tbl" style="margin-top:10px"></div></section>
+</div>
+
+<div class="view" id="v-ac">
+<section class="card"><div class="ph"><div><h2>Tài khoản ngân hàng</h2><p class="sub">Danh sách tài khoản ngân hàng của công ty. Mỗi tài khoản hạch toán vào một TK kế toán riêng (VD 11211, 11212). Sổ phụ có số tài khoản mới sẽ được tự thêm vào đây.</p></div>
+<div class="acts"><button class="sec" data-act="ds-tpl" data-id="ac">Tải file mẫu</button><button class="sec" data-act="ds-cur" data-id="ac">Tải dữ liệu hiện có</button></div></div>
+<div id="ac-drop"></div>
+<table class="act" style="margin-top:12px"><thead><tr><th>Số tài khoản</th><th>Ngân hàng</th><th style="width:120px">TK kế toán</th><th style="width:40px"></th></tr></thead><tbody id="ac-l"></tbody></table>
+<div class="row"><button class="sec" data-act="ac-add">+ Thêm tài khoản</button><button data-act="ac-save">Lưu danh sách</button></div><p class="msg" id="ac-er"></p></section>
+</div>
+
+<div class="view" id="v-tx">
+<section class="card"><div class="ph"><div><h2>Sổ phụ ngân hàng</h2><p class="sub">Chọn tài khoản ngân hàng rồi tải sổ phụ (Excel hoặc PDF). Nếu trên sổ phụ có số tài khoản, ứng dụng tự nhận đúng tài khoản.</p></div></div>
+<div class="row" style="margin-top:0"><label>Tài khoản ngân hàng<select id="txAcct"></select></label><button class="sec" data-v="ac">Quản lý tài khoản</button></div>
+<div id="tx-drop" style="margin-top:12px"></div></section>
+<section class="card"><h2>Sổ phụ đã tải</h2><div class="wrap" id="tx-list"></div><p class="msg" id="tx-msg"></p></section>
 </div>
 
 <div class="view" id="v-bank">
-<section class="card"><h2>Tạo phiếu thu / chi tiền gửi</h2><p class="sub" id="txinfo"></p>
+<section class="card"><div class="ph"><div><h2>Lập phiếu thu / chi tiền gửi</h2><p class="sub" id="txinfo"></p></div><button class="sec" data-v="tx">Chọn sổ phụ khác</button></div>
 <div class="row">
 <label>Tài khoản ngân hàng<select id="acctSel"></select></label>
 <label>Số tài khoản<input id="acct" placeholder="tự nhận từ sổ phụ"></label>
@@ -116,13 +195,13 @@ a.btnl{display:inline-block;background:var(--ac);color:#fff;border-radius:7px;pa
 <p class="msg">Dòng nền vàng là dòng chưa khớp hoặc khớp theo quy tắc, cần xem lại. Có thể sửa trực tiếp số chứng từ, mã đối tượng, lý do, TK Nợ / TK Có; chọn mã đối tượng, tên và địa chỉ sẽ tự cập nhật.</p>
 <div class="wrap" id="w-thu"><table><thead><tr><th>#</th><th>Ngày</th><th>Số CT</th><th>Mã đối tượng</th><th>Tên đối tượng</th><th>Lý do</th><th>Nội dung sổ phụ</th><th>TK Nợ</th><th>TK Có</th><th>Số tiền</th><th>Đối chiếu</th></tr></thead><tbody id="t-thu"></tbody></table></div>
 <div class="wrap hide" id="w-chi"><table><thead><tr><th>#</th><th>Ngày</th><th>Số CT</th><th>Mã đối tượng</th><th>Tên đối tượng</th><th>Lý do</th><th>Nội dung sổ phụ</th><th>TK Nợ</th><th>TK Có</th><th>Số tiền</th><th>Đối chiếu</th></tr></thead><tbody id="t-chi"></tbody></table></div>
-<datalist id="dl-thu"></datalist><datalist id="dl-chi"></datalist>
+<datalist id="dl-thu"></datalist><datalist id="dl-tk"></datalist><datalist id="dl-chi"></datalist>
 <p class="msg" id="xmsg"></p>
 </section>
 </div>
 
 <div class="view" id="v-prod">
-<section class="card"><h2>Tạo Lệnh sản xuất, Phiếu nhập kho thành phẩm, Phiếu xuất kho nguyên vật liệu</h2>
+<section class="card"><h2>Lập Lệnh sản xuất, Phiếu nhập kho thành phẩm, Phiếu xuất kho nguyên vật liệu</h2>
 <p class="sub">Lập từ Báo cáo bán hàng và Định mức nguyên vật liệu; đơn giá lấy từ Danh sách nguyên vật liệu để tính đơn giá vốn và giá vốn.</p>
 <div id="pstat"></div>
 <div class="row"><label>Ngưỡng giống tên (thành phẩm chưa có định mức)<input id="sim" type="number" min="0.1" max="1" step="0.05" value="0.5" style="width:90px"></label><button id="pgo" disabled>Tạo LSX, PN, PX</button></div>
@@ -134,47 +213,34 @@ a.btnl{display:inline-block;background:var(--ac);color:#fff;border-radius:7px;pa
 </section>
 </div>
 
-<div class="view" id="v-help"><section class="card help"><h2>Hướng dẫn sử dụng từng bước</h2>
-<h3>A. Chuẩn bị</h3>
-<ol>
-<li><b>Khai báo công ty.</b> Bấm <i>Thêm công ty</i> (lần đầu mở trang sẽ tự hiện): nhập tên, mã số thuế, số tài khoản, tên ngân hàng, tiền tố số phiếu. Muốn làm cho công ty khác, bấm <i>Thêm công ty</i> lần nữa; bấm <i>Chuyển công ty</i> để đổi giữa các công ty đã khai báo. Dữ liệu của mỗi công ty được lưu tách riêng.</li>
-<li><b>Vào menu Tải danh mục</b> và tải lần lượt: Danh sách khách hàng, Danh sách nhà cung cấp, Danh sách nhân viên (Mã, Tên, Phòng ban, Chức danh, CMND/CCCD, Số tài khoản, Ngân hàng; có nút <i>Tải file mẫu</i>), Danh sách nguyên vật liệu (cột Mã, Tên, Đơn vị tính, TK kho, Đơn giá; có nút <i>Tải file mẫu</i>), Định mức nguyên vật liệu (sheet danh sách hàng hóa có định mức), Báo cáo bán hàng (Sổ chi tiết bán hàng).</li>
-<li><b>Chọn cách nạp</b> trước khi chọn file: <i>Điền vào dữ liệu đã có</i> nếu muốn bổ sung (trùng mã thì cập nhật; Báo cáo bán hàng chỉ thêm dòng chưa có; Định mức thay thế định mức của các thành phẩm có trong file), hoặc <i>Tải mới dữ liệu</i> nếu muốn thay thế toàn bộ.</li>
-<li><b>Kiểm tra mục File đã lưu.</b> Mọi file đã tải lên đều có ở đây; bấm <i>Tải về</i> để lấy lại file gốc. Có thể tải sổ phụ ngân hàng (xls, xlsx hoặc pdf) cùng chỗ.</li>
-</ol>
-<h3>B. Tạo phiếu thu / chi tiền gửi</h3>
-<ol start="5">
-<li>Tải <b>Sổ phụ ngân hàng</b> ở Tải danh mục (hoặc bấm <i>Mở lại</i> ở một sổ phụ đã lưu), rồi vào <i>Xử lý dữ liệu → Tạo phiếu thu / chi tiền gửi</i>.</li>
-<li>Kiểm tra số tài khoản, tên ngân hàng, tiền tố và số bắt đầu, bấm <b>Lập phiếu tự động</b>.</li>
-<li>Rà các dòng nền vàng (chưa khớp, hoặc khớp theo quy tắc) và sửa trực tiếp trong bảng nếu cần. Giao dịch với nhân viên (nhận theo họ tên đầy đủ, số CMND/CCCD hoặc số tài khoản) được đánh dấu <b>NV</b>: chi tạm ứng ghi Nợ 141, chi lương ghi Nợ 334, thu hoàn ứng ghi Có 141; phiếu chi tự điền Người lĩnh tiền, Số CMND, Mã nhân viên, tài khoản nhận. Có thể gõ mã nhân viên vào cột Mã đối tượng cho dòng chưa khớp.</li>
-<li>Bấm <b>Tải về</b> để lấy cả hai file (nén zip), hoặc dùng <i>Tải Excel phiếu thu / phiếu chi</i> cho từng file.</li>
-</ol>
-<h3>C. Tạo Lệnh sản xuất, Phiếu nhập kho, Phiếu xuất kho</h3>
-<ol start="9">
-<li>Vào <i>Xử lý dữ liệu → Tạo LSX, PN, PX</i>. Ba nhãn trạng thái phải có dữ liệu (đơn giá NVL không bắt buộc nhưng cần để tính giá vốn).</li>
-<li>Bấm <b>Tạo LSX, PN, PX</b>. Mỗi dòng bán hàng sinh một lệnh sản xuất với số lệnh ngẫu nhiên 8 chữ số; mã hàng, tên hàng, số lượng và ngày lấy trực tiếp từ Báo cáo bán hàng.</li>
-<li>Xem cột <i>Nguồn định mức</i>: <i>Định mức gốc</i> (có sẵn), <i>Tương tự …</i> (lấy theo thành phẩm có tên giống nhất, kèm % giống), <i>Chưa có định mức</i> (cần bổ sung). Có thể chỉnh <i>Ngưỡng giống tên</i> rồi tạo lại.</li>
-<li>Bấm <b>Tải về</b> để lấy 4 file: Lệnh sản xuất, Phiếu nhập kho thành phẩm, Phiếu xuất kho NVL và Báo cáo bán hàng đã điền đơn giá vốn, giá vốn.</li>
-<li>Các file Lệnh sản xuất, Phiếu nhập kho, Phiếu xuất kho (và file phiếu thu / chi tiền gửi) tự động tách thành nhiều sheet khi vượt 500 dòng dữ liệu (LSX, LSX 2, LSX 3...); một lệnh sản xuất không bị cắt giữa hai sheet. Báo cáo bán hàng đã điền giá vốn không bị tách.</li>
-<li>Mở file bằng Excel để kiểm tra: ô công thức liên kết sang các sheet đi kèm (BH, Định mức, NVL, LSX, XK, NK). NVL có đơn vị chiếc, cái, tờ, dây được làm tròn lên số nguyên (ROUNDUP).</li>
-</ol>
-<h3>D. Làm việc nhiều người, đăng nhập và phân quyền</h3>
-<ol start="15">
-<li>Gửi link ứng dụng cho nhân viên; mở được ở mọi nơi có Internet, trên máy tính hoặc điện thoại. Mỗi người <b>đăng nhập bằng email và mật khẩu</b> của mình.</li>
-<li>Admin bấm <i>Quản lý người dùng</i> → nhập họ tên, email → <i>Tạo tài khoản</i>: hệ thống gửi email để người đó <b>tự đặt mật khẩu</b>. Người tự bấm <i>Tạo tài khoản</i> ở màn hình đăng nhập sẽ hiện trong mục <i>Chờ cấp quyền</i>. Sau đó Admin tích các quyền (Thêm / sửa / xóa công ty, Tải danh mục và sổ phụ, Xóa file, Lập phiếu thu / chi, Tạo LSX, PN, PX) và chọn các công ty người đó được làm, rồi bấm <i>Lưu phân quyền</i>. Nút <i>Toàn quyền</i> cấp tất cả tính năng cho tất cả công ty.</li>
-<li>Quên mật khẩu: bấm <i>Quên mật khẩu</i> ở màn hình đăng nhập, hoặc nhờ Admin bấm <i>Đặt lại mật khẩu</i>; hệ thống gửi email đặt lại. Đổi mật khẩu: nút <i>Đổi mật khẩu</i> ở đầu trang. Quyền đọc / ghi dữ liệu theo từng công ty được máy chủ kiểm tra.</li>
-<li>Mọi người dùng chung danh sách công ty, danh mục và file đã lưu. Khi một người tải danh mục lên, màn hình của người khác tự cập nhật sau vài giây. Công ty đang chọn được nhớ riêng cho từng người.</li>
-<li>Kết quả lập phiếu và LSX là riêng của từng người cho đến khi tải file về, nên hai người có thể làm hai công ty khác nhau cùng lúc. Nếu hai người cùng tải đè một danh mục, bản tải sau cùng được giữ.</li>
-</ol>
-<h3>E. Dùng file HTML trên máy tính</h3>
-<ol start="19">
-<li>Có thể mở trực tiếp file .html bằng Chrome hoặc Edge. Máy cần có Internet để trang tải thư viện đọc Excel và PDF.</li>
-<li>Khi mở trên máy, dữ liệu công ty và danh mục được lưu trong trình duyệt đó, không dùng chung với người khác và không cần đăng nhập. Đừng xóa dữ liệu duyệt web nếu muốn giữ lại; nên giữ các file gốc để tải lại khi cần.</li>
-<li>File Excel xuất ra được lưu vào thư mục Tải xuống (Downloads) của trình duyệt.</li>
-</ol>
-<p class="msg">Lưu ý: số lệnh sản xuất được sinh ngẫu nhiên mỗi lần bấm tạo; hãy tải đủ bốn file của cùng một lần tạo để các số lệnh khớp nhau.</p>
+<div class="view" id="v-rp">
+<section class="card"><div class="ph"><div><h2>Kết quả đã lập</h2><p class="sub">Mỗi lần tải file kết quả (phiếu thu / chi tiền gửi, LSX, phiếu nhập kho, phiếu xuất kho), file được lưu tại đây để tải lại khi cần.</p></div></div>
+<div class="row" style="margin-top:0"><label>Loại<select id="rp-k"><option value="">Tất cả</option><option value="bank">Phiếu thu / chi tiền gửi</option><option value="prod">LSX, PN, PX</option></select></label></div>
+<div class="wrap" id="rp-list" style="margin-top:10px"></div><p class="msg" id="rp-msg"></p></section>
+</div>
+
+<div class="view" id="v-files">
+<section class="card"><h2>File đã tải lên</h2><p class="sub">Các file danh mục, báo cáo bán hàng và sổ phụ đã tải lên, lưu theo công ty. Xóa file ở đây không xóa dữ liệu đang dùng.</p><div class="wrap" id="saved"></div><p class="msg" id="smsg"></p></section>
+</div>
+
+<div class="view" id="v-help"><section class="card help">
+<p class="sub">Làm lần lượt theo các bước dưới đây. Bấm nút <b>Mở</b> ở mỗi bước để đi tới đúng màn hình.</p>
+<div class="steps">
+<div class="step"><span class="no">1</span><div><h3>Đăng nhập và chọn công ty</h3><p>Đăng nhập bằng email và mật khẩu do Admin cấp (lần đầu: mở email mời để tự đặt mật khẩu). Sau khi đăng nhập, màn hình <b>Chọn công ty làm việc</b> hiện ra: bấm vào công ty cần làm. Người có quyền bấm <b>+ Thêm công ty</b> để khai báo tên, mã số thuế, tài khoản ngân hàng và tiền tố số phiếu. Muốn đổi công ty, bấm <b>Đổi công ty</b> ở thanh bên trái.</p></div></div>
+<div class="step"><span class="no">2</span><div><h3>Danh mục: khách hàng, nhà cung cấp, nhân viên</h3><p>Vào <b>Danh mục</b>, chọn từng loại rồi tải file Excel. Chọn cách nạp trước khi chọn file: <i>Điền vào dữ liệu đã có</i> (thêm mới, cập nhật mã trùng) hoặc <i>Tải mới dữ liệu</i> (thay toàn bộ). Bảng bên dưới cho xem và tìm dữ liệu đang dùng. Có nút <i>Tải file mẫu</i> và <i>Tải dữ liệu hiện có</i>.</p><button class="sec sm" data-v="cat-kh">Mở Khách hàng</button> <button class="sec sm" data-v="cat-ncc">Mở Nhà cung cấp</button> <button class="sec sm" data-v="cat-nv">Mở Nhân viên</button></div></div>
+<div class="step"><span class="no">3</span><div><h3>Danh mục: tài khoản ngân hàng và tài khoản hạch toán</h3><p><b>Tài khoản ngân hàng</b>: nhập hoặc tải danh sách số tài khoản, ngân hàng và TK kế toán (1121, 11211...). <b>Tài khoản hạch toán</b>: tải hệ thống tài khoản của công ty; khi lập phiếu, ô TK Nợ / TK Có gợi ý theo danh sách này và dòng dùng tài khoản không có trong danh sách sẽ được cảnh báo.</p><button class="sec sm" data-v="ac">Mở Tài khoản ngân hàng</button> <button class="sec sm" data-v="cat-tk">Mở Tài khoản hạch toán</button></div></div>
+<div class="step"><span class="no">4</span><div><h3>Danh mục: vật tư hàng hóa và định mức (nếu lập LSX)</h3><p>Tải <b>Vật tư hàng hóa</b> (Mã, Tên, Đơn vị tính, TK kho, Đơn giá) và <b>Định mức nguyên vật liệu</b> (file xuất từ phần mềm kế toán).</p><button class="sec sm" data-v="cat-nvl">Mở Vật tư hàng hóa</button> <button class="sec sm" data-v="cat-dm">Mở Định mức</button></div></div>
+<div class="step"><span class="no">5</span><div><h3>Nhập liệu: sổ phụ ngân hàng</h3><p>Vào <b>Nhập liệu → Sổ phụ ngân hàng</b>, chọn tài khoản rồi tải sổ phụ (xls, xlsx hoặc pdf của MB, Vietcombank, Eximbank, BIDV...). Sổ phụ đã tải nằm trong bảng bên dưới, mỗi dòng ghi rõ tài khoản và kỳ; bấm <i>Lập phiếu</i> để dùng lại.</p><button class="sec sm" data-v="tx">Mở Sổ phụ ngân hàng</button></div></div>
+<div class="step"><span class="no">6</span><div><h3>Nhập liệu: lập phiếu thu / chi tiền gửi</h3><p>Kiểm tra tài khoản ngân hàng, tiền tố, số bắt đầu rồi bấm <b>Lập phiếu tự động</b>. Đối tác được tìm trong diễn giải, không thấy thì tìm ở cột tên tài khoản đối ứng. Rà các dòng nền vàng và sửa trực tiếp mã đối tượng, lý do, TK Nợ / TK Có. Bấm <b>Tải về</b>: file được lưu vào <b>Báo cáo</b>.</p><button class="sec sm" data-v="bank">Mở Lập phiếu thu / chi</button></div></div>
+<div class="step"><span class="no">7</span><div><h3>Nhập liệu: báo cáo bán hàng và LSX, PN, PX</h3><p>Tải <b>Báo cáo bán hàng</b>, rồi vào <b>Lập LSX, PN, PX</b> và bấm <b>Tạo</b>. Xem cột Nguồn định mức (gốc, tương tự, thiếu) trước khi tải về.</p><button class="sec sm" data-v="cat-bh">Mở Báo cáo bán hàng</button> <button class="sec sm" data-v="prod">Mở Lập LSX, PN, PX</button></div></div>
+<div class="step"><span class="no">8</span><div><h3>Báo cáo: tải lại file kết quả</h3><p><b>Kết quả đã lập</b> chứa mọi file kết quả đã tải về, kèm người lập và ngày lập. <b>File đã tải lên</b> chứa file gốc của danh mục và sổ phụ.</p><button class="sec sm" data-v="rp">Mở Kết quả đã lập</button> <button class="sec sm" data-v="files">Mở File đã tải lên</button></div></div>
+<div class="step"><span class="no">9</span><div><h3>Người dùng và phân quyền (Admin)</h3><p>Admin bấm <b>Quản lý người dùng</b> ở góc trên: nhập họ tên, email rồi <i>Tạo tài khoản</i> (hệ thống gửi email để người đó tự đặt mật khẩu), tích các quyền và các công ty được làm. Quên mật khẩu: bấm <i>Quên mật khẩu</i> ở màn hình đăng nhập.</p></div></div>
+</div>
 </section></div>
 </main>
+</div>
+</div>
+
 <div id="modal" class="modal hide"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -468,13 +534,15 @@ function build(){
   const opt=(p,nv)=>`<option value="${esc(p.code)}">${nv?'Nhân viên: ':''}${esc(p.name)}</option>`,nvo=st.nv.map(p=>opt(p,1)).join('');
   $('#dl-thu').innerHTML=st.kh.map(p=>opt(p)).join('')+nvo;
   $('#dl-chi').innerHTML=st.ncc.map(p=>opt(p)).join('')+nvo;
+  $('#dl-tk').innerHTML=D.tk.map(r=>`<option value="${esc(r[0])}">${esc(r[1])}</option>`).join('');
   render();
 }
+const badTk=v=>!!(D.tk.length&&v&&!st.tkSet.has(String(v).trim()));
 const TAG={ok:'Khớp',maybe:'Khớp tương đối',rule:'Theo quy tắc',none:'Chưa khớp'};
 function render(){
   for(const k of ['thu','chi']){
     $('#t-'+k).innerHTML=st[k].map((r,i)=>{
-      const f=(fld,sz,l)=>`<input data-k="${k}" data-i="${i}" data-f="${fld}" value="${esc(r[fld])}" size="${sz}"${l?` list="dl-${k}"`:''}>`;
+      const f=(fld,sz,l)=>`<input data-k="${k}" data-i="${i}" data-f="${fld}" value="${esc(r[fld])}" size="${sz}"${l?` list="dl-${k}"`:''}${/^tk/.test(fld)?' list="dl-tk"'+(badTk(r[fld])?' class="bad" title="Tài khoản không có trong hệ thống tài khoản hạch toán"':''):''}>`;
       return `<tr class="${r.tag==='ok'?'':'warn'}"><td>${i+1}</td><td>${r.date}</td><td>${f('so',8)}</td><td>${f('code',14,1)}</td><td class="nm" title="${esc(r.name)}">${r.nv&&r.name?'<span class="bd rule">NV</span> ':''}${esc(r.name)}</td><td>${f('reason',28)}</td><td class="nm" title="${esc(r.content+(r.party?' — '+r.party:''))}">${esc(r.content)}</td><td>${f('tkNo',5)}</td><td>${f('tkCo',5)}</td><td class="num">${fmt(r.amount)}</td><td><span class="bd ${r.tag}">${TAG[r.tag]}</span></td></tr>`;
     }).join('');
   }
@@ -483,6 +551,7 @@ function render(){
   const tx=st.tx,c=tx.reduce((s,t)=>s+t.cr,0),d=tx.reduce((s,t)=>s+t.dr,0);
   let chk='';
   if(st.tot)chk=(c===st.tot.cr&&d===st.tot.dr)?S('Đối chiếu tổng sổ phụ','Khớp ✓'):S('Đối chiếu tổng sổ phụ','Lệch — kiểm tra lại');
+  const nb=[...st.thu,...st.chi].filter(r=>badTk(r.tkNo)||badTk(r.tkCo)).length;if(nb)chk+=S('TK không có trong hệ thống TK',nb+' dòng');
   $('#stats').innerHTML=S('Phiếu thu',st.thu.length+' • '+fmt(sum(st.thu)))+S('Phiếu chi',st.chi.length+' • '+fmt(sum(st.chi)))+S('Khớp chắc chắn (thu / chi)',cnt(st.thu,'ok')+' / '+cnt(st.chi,'ok'))+S('Cần xem lại (thu / chi)',(st.thu.length-cnt(st.thu,'ok'))+' / '+(st.chi.length-cnt(st.chi,'ok')))+chk;
   $('#res').classList.remove('hide');$('#dl-all').disabled=false;
 }
@@ -540,9 +609,27 @@ function parseNV(a){
   for(const r of a.slice(h+1)){const code=g(r,c),name=g(r,n);if(!code||!name)continue;out.push([code,name,g(r,d),g(r,t),g(r,id).replace(/\s/g,''),g(r,ac).replace(/\s/g,''),g(r,bk)]);}
   return out;
 }
-const PARSE={kh:a=>parseParty(a).map(p=>[p.code,p.name,p.addr,p.mst]),nvl:parseNVL,dm:parseDM,bh:parseBH,nv:parseNV};PARSE.ncc=PARSE.kh;
+/* hệ thống tài khoản hạch toán: Số tài khoản, Tên tài khoản */
+function parseTK(a){
+  const isNo=c=>/^(số hiệu|số|mã)?\s*(tài khoản|tk)$|^số hiệu tk$|^account( no| code)?$/i.test(lc(c));
+  const h=a.findIndex(r=>r.some(isNo)&&r.some(c=>/^tên/i.test(lc(c))));
+  if(h<0)throw new Error('Không tìm thấy dòng tiêu đề (cột "Số tài khoản", "Tên tài khoản"). Hãy dùng nút Tải file mẫu.');
+  const c=a[h].findIndex(isNo),n=a[h].findIndex(x=>/^tên/i.test(lc(x))),out=[],seen=new Set();
+  for(const r of a.slice(h+1)){const k=lc(r[c]).replace(/\s/g,''),nm=lc(r[n]);if(!k||!/^\d[\dA-Za-z_.-]*$/.test(k)||seen.has(k))continue;seen.add(k);out.push([k,nm]);}
+  return out;
+}
+/* danh sách tài khoản ngân hàng: Số tài khoản, Ngân hàng, TK kế toán */
+function parseAC(a){
+  const isKT=c=>/kế toán|hạch toán|tk 112|^tk$/i.test(lc(c)),isNo=c=>!isKT(c)&&/số tài khoản|số tk|^tài khoản( ngân hàng)?$|stk/i.test(lc(c));
+  const h=a.findIndex(r=>r.some(isNo));
+  if(h<0)throw new Error('Không tìm thấy dòng tiêu đề (cột "Số tài khoản", "Ngân hàng", "TK kế toán"). Hãy dùng nút Tải file mẫu.');
+  const c=a[h].findIndex(isNo),bk=a[h].findIndex(x=>!isNo(x)&&!isKT(x)&&/ngân hàng|bank/i.test(lc(x))),kt=a[h].findIndex(isKT),out=[];
+  for(const r of a.slice(h+1)){const no=lc(r[c]).replace(/\s/g,'');if(!no||!/\d{4,}/.test(no))continue;out.push({no,bank:bk>=0?lc(r[bk]):'',tk:kt>=0&&lc(r[kt])?lc(r[kt]):'1121'});}
+  return out;
+}
+const PARSE={kh:a=>parseParty(a).map(p=>[p.code,p.name,p.addr,p.mst]),nvl:parseNVL,dm:parseDM,bh:parseBH,nv:parseNV,tk:parseTK};PARSE.ncc=PARSE.kh;
 const RE={dm:/định mức|dinh muc/i,bh:/^bh$|bán hàng|ban hang/i},RAWT={nvl:1,dm:1,bh:1};
-const HD={nv:['Mã nhân viên','Tên nhân viên','Đơn vị / Phòng ban','Chức danh','Số CMND / CCCD','Số tài khoản','Tên ngân hàng'],kh:['Mã khách hàng','Tên khách hàng','Địa chỉ','Mã số thuế'],ncc:['Mã nhà cung cấp','Tên nhà cung cấp','Địa chỉ','Mã số thuế'],nvl:['Mã','Tên','Đơn vị tính','TK kho','Đơn giá'],dm:['Mã','Tên','Đơn vị tính chính','Tính chất','TK Kho','Mã nguyên vật liệu','Tên nguyên vật liệu','Đơn vị tính','Số lượng'],bh:BHL};
+const HD={tk:['Số tài khoản','Tên tài khoản'],ac:['Số tài khoản','Ngân hàng','TK kế toán'],nv:['Mã nhân viên','Tên nhân viên','Đơn vị / Phòng ban','Chức danh','Số CMND / CCCD','Số tài khoản','Tên ngân hàng'],kh:['Mã khách hàng','Tên khách hàng','Địa chỉ','Mã số thuế'],ncc:['Mã nhà cung cấp','Tên nhà cung cấp','Địa chỉ','Mã số thuế'],nvl:['Mã','Tên','Đơn vị tính','TK kho','Đơn giá'],dm:['Mã','Tên','Đơn vị tính chính','Tính chất','TK Kho','Mã nguyên vật liệu','Tên nguyên vật liệu','Đơn vị tính','Số lượng'],bh:BHL};
 
 /* ===== Lưu trữ & công ty ===== */
 const S={docs:{},coll:null,me:null,assets:null,shared:false};
@@ -596,15 +683,13 @@ const pwForm=kind=>`<div class="fg" style="max-width:420px">${kind==='change'?'<
 function afterUnlock(msg){
   applyPerm();
   $('#sync').textContent=S.shared?'Dữ liệu dùng chung: mọi người được chia sẻ link đều thấy và cập nhật cùng lúc.':'';
-  const l=cos();
-  if(!st.co){if(!l.length){if(can('co'))coForm(null,true);else note('Chưa có công ty nào được giao cho bạn. Hãy nhờ Admin cấp quyền công ty.',1);}
-    else{const cur=S.docs.cfg&&S.docs.cfg.cur;loadCompany(l.some(c=>c.id===cur)?cur:l[0].id);}}
+  if(!st.co)showPicker();
   if(msg)note(msg);
 }
 const can=p=>A.mode==='local'||(allowed()&&(A.admin||!!(myAcl().perm&&myAcl().perm[p])));
 const canCo=c=>{if(A.mode==='local'||A.admin)return true;const u=myAcl();if(!u||A.denied)return false;const l=u.cos||[];return l.includes('*')||l.includes(c.id)||c.by===A.uid;};
 function renderAuth(){
-  const el=$('#auth');
+  const el={set innerHTML(h){$('#auth').innerHTML=h;$('#pk-auth').innerHTML=h;}};
   if(A.mode==='local'){el.innerHTML='';return;}
   if(A.mode==='anon'){el.innerHTML=A.fb?'':'<a class="btnl" href="https://claude.ai/login" target="_blank" rel="noopener">Đăng nhập</a>';return;}
   if(A.fb){el.innerHTML=`<span class="who"><b>${esc(A.name||A.email)}</b>· ${A.admin?'Admin':myAcl()?'Người dùng':'Chưa được cấp quyền'}</span>${A.admin?'<button class="sec" data-act="um">Quản lý người dùng</button>':''}<button class="sec" data-act="pw-change">Đổi mật khẩu</button><button class="sec" data-act="fb-out">Đăng xuất</button>`;return;}
@@ -613,19 +698,22 @@ function renderAuth(){
 }
 function applyPerm(){
   const ok=allowed();
-  document.querySelectorAll('main > nav, #msg, .view, #b-sw, #b-add, #b-edit').forEach(e=>e.classList.toggle('blocked',!ok));
-  const g=$('#gate');g.classList.toggle('hide',ok);if(ok)g.innerHTML='';
-  if(!ok)g.innerHTML=A.fb&&A.mode==='anon'?fbLoginHtml():A.fb?'<h2>Chưa được cấp quyền</h2><p class="sub">Bạn đã đăng nhập bằng <b>'+esc(A.email)+'</b> nhưng Admin chưa cấp quyền. Yêu cầu của bạn đã được gửi tới Admin; trang sẽ tự mở khi được cấp quyền.</p><button class="sec" data-act="fb-out">Đăng xuất</button>':A.mode==='anon'?'<h2>Đăng nhập để sử dụng</h2><p class="sub">Ứng dụng chứa dữ liệu kế toán của khách hàng nên cần đăng nhập bằng tài khoản claude.ai đã được Admin cấp quyền.</p><a class="btnl" href="https://claude.ai/login" target="_blank" rel="noopener">Đăng nhập</a>'
+  const g=$('#gate'),gi=$('#gate-in');g.classList.toggle('hide',ok);if(ok)gi.innerHTML='';
+  if(!ok){$('#app').classList.add('hide');$('#picker').classList.add('hide');}
+  if(!ok)gi.innerHTML=A.fb&&A.mode==='anon'?fbLoginHtml():A.fb?'<h2>Chưa được cấp quyền</h2><p class="sub">Bạn đã đăng nhập bằng <b>'+esc(A.email)+'</b> nhưng Admin chưa cấp quyền. Yêu cầu của bạn đã được gửi tới Admin; trang sẽ tự mở khi được cấp quyền.</p><button class="sec" data-act="fb-out">Đăng xuất</button>':A.mode==='anon'?'<h2>Đăng nhập để sử dụng</h2><p class="sub">Ứng dụng chứa dữ liệu kế toán của khách hàng nên cần đăng nhập bằng tài khoản claude.ai đã được Admin cấp quyền.</p><a class="btnl" href="https://claude.ai/login" target="_blank" rel="noopener">Đăng nhập</a>'
     :needPw()&&pwState()==='set'?'<h2>Đặt mật khẩu</h2><p class="sub">'+(A.pw?'Admin đã đặt lại mật khẩu của bạn. ':'Lần đầu sử dụng: ')+'hãy tự đặt mật khẩu cho tài khoản <b>'+esc(A.name||'của bạn')+'</b>. Mỗi lần mở ứng dụng bạn sẽ đăng nhập bằng mật khẩu này.</p>'+pwForm('set')
     :needPw()&&pwState()==='login'?'<h2>Đăng nhập</h2><p class="sub">Nhập mật khẩu của tài khoản <b>'+esc(A.name||'của bạn')+'</b>. Quên mật khẩu: nhờ Admin bấm <i>Đặt lại mật khẩu</i> cho bạn.</p>'+pwForm('login')
     :A.denied?'<h2>Chưa được mời vào ứng dụng</h2><p class="sub">Tài khoản của bạn chưa được chủ ứng dụng mời với quyền chỉnh sửa nên không đọc được dữ liệu. Hãy nhờ Admin mời bạn ở nút Share của ứng dụng, sau đó tải lại trang.</p>'
     :'<h2>Chưa được cấp quyền</h2><p class="sub">Bạn đã đăng nhập nhưng Admin chưa cấp quyền cho tài khoản này. Hãy nhờ Admin thêm bạn trong mục <b>Quản lý người dùng</b>; trang sẽ tự mở khi được cấp quyền.</p>';
   if(!ok){renderAuth();const f=$('#gate #pw1')||$('#gate #fb-e');if(f)setTimeout(()=>f.focus(),0);return;}
-  $('#b-add').classList.toggle('hide',!can('co'));$('#b-edit').classList.toggle('hide',!can('co'));
-  document.querySelectorAll('[data-v=bank]').forEach(b=>b.classList.toggle('hide',!can('bank')));
-  document.querySelectorAll('[data-v=prod]').forEach(b=>b.classList.toggle('hide',!can('prod')));
-  document.querySelectorAll('#cards input').forEach(i=>{i.disabled=!can('up');});
-  const cur=document.querySelector('.mb.on');if(cur&&cur.classList.contains('hide'))showView('cat');
+  $('#pk-add').classList.toggle('hide',!can('co'));$('#b-edit').classList.toggle('hide',!can('co'));
+  document.querySelectorAll('[data-v=bank],[data-need=bank]').forEach(b=>b.classList.toggle('hide',!can('bank')));
+  document.querySelectorAll('[data-v=prod],[data-need=prod]').forEach(b=>b.classList.toggle('hide',!can('prod')));
+  document.querySelectorAll('input[data-w]').forEach(i=>{i.disabled=!can('up');});
+  if($('#app').classList.contains('hide')&&$('#picker').classList.contains('hide')){if(st.co)enterApp();else showPicker();}
+  else if(!$('#app').classList.contains('hide')&&(CUR==='bank'&&!can('bank')||CUR==='prod'&&!can('prod')))showView('cat-kh');
+  if(!$('#picker').classList.contains('hide'))renderPicker();
+
   renderSaved();renderAuth();
 }
 /* --- Quản lý người dùng (Admin) --- */
@@ -669,7 +757,7 @@ S.cidOf={};
 function fbCidOf(id){let m;
   if(id.startsWith('co_'))return id.slice(3);
   if(m=id.match(/^ds[mc]_[a-z]+_(c[0-9a-z]+)/))return m[1];
-  if(m=id.match(/^(?:fl|st)_(c[0-9a-z]+)_/))return m[1];
+  if(m=id.match(/^(?:fl|st|rp)_(c[0-9a-z]+)_/))return m[1];
   return S.cidOf[id]||(st.co&&st.co.id)||null;}
 function fbRef(id){const cid=fbCidOf(id);if(!cid)throw new Error('Không xác định được công ty của dữ liệu.');S.cidOf[id]=cid;const C=FB.db.collection('companies').doc(cid);return id.startsWith('co_')?C:C.collection('docs').doc(id);}
 const fbWs={fb:true,doc:id=>({set:d=>fbRef(id).set(d),delete:()=>fbRef(id).delete()})};
@@ -751,18 +839,20 @@ function onRemote(snap){
 function refresh(){
   const l=cos();
   if(!allowed())return;
-  if(!st.co){if(l.length){if(!$('#modal').classList.contains('hide')&&$('#f-name'))closeM();loadCompany(l[0].id);}return;}
+  if(!st.co){if(!$('#picker').classList.contains('hide'))renderPicker();return;}
   const c=l.find(x=>x.id===st.co.id);
-  if(!c){st.co=null;meta();if(l.length)loadCompany(l[0].id);else if(can('co'))coForm(null,true);note('Công ty đang làm đã bị xóa hoặc bạn không còn quyền với công ty này.',1);return;}
+  if(!c){st.co=null;meta();showPicker();note('Công ty đang làm đã bị xóa hoặc bạn không còn quyền với công ty này.',1);return;}
   st.co=c;meta();
   for(const t of Object.keys(D)){D[t]=dsLoad(t,c.id).rows;applyDS(t);setDrop(t,dsInfo(t),!!D[t].length);}
   renderSaved();prodStatus();
+  if(CUR.startsWith('cat-'))catTable(CUR.slice(4));else if(CUR==='tx')renderTx(true);else if(CUR==='rp')renderRp();
+  if(!$('#picker').classList.contains('hide'))renderPicker();
 }
 const cos=()=>Object.keys(S.docs).filter(k=>k.startsWith('co_')).map(k=>S.docs[k]).filter(canCo).sort((a,b)=>a.at-b.at);
 const modal=h=>{$('#modal').innerHTML='<div class="mbox">'+h+'</div>';$('#modal').classList.remove('hide');};
 const closeM=()=>$('#modal').classList.add('hide');
-const TY={kh:['Danh sách khách hàng','khách hàng'],ncc:['Danh sách nhà cung cấp','nhà cung cấp'],nv:['Danh sách nhân viên','nhân viên'],nvl:['Danh sách nguyên vật liệu','nguyên vật liệu'],dm:['Định mức nguyên vật liệu','dòng định mức'],bh:['Báo cáo bán hàng','dòng bán hàng'],tx:['Sổ phụ ngân hàng','giao dịch']};
-const D={kh:[],ncc:[],nv:[],nvl:[],dm:[],bh:[]};
+const TY={kh:['Danh sách khách hàng','khách hàng'],ncc:['Danh sách nhà cung cấp','nhà cung cấp'],nv:['Danh sách nhân viên','nhân viên'],nvl:['Danh mục vật tư hàng hóa','mã vật tư hàng hóa'],tk:['Hệ thống tài khoản hạch toán','tài khoản'],ac:['Tài khoản ngân hàng','tài khoản'],dm:['Định mức nguyên vật liệu','dòng định mức'],bh:['Báo cáo bán hàng','dòng bán hàng'],tx:['Sổ phụ ngân hàng','giao dịch']};
+const D={kh:[],ncc:[],nv:[],nvl:[],dm:[],bh:[],tk:[]};
 function setDrop(w,t,ok){const b=$('#d-'+w);if(!b)return;b.querySelector('span').textContent=t;b.classList.toggle('done',ok);}
 /* mỗi công ty có nhiều tài khoản ngân hàng: {no, bank, tk} (tk = tài khoản kế toán, VD 1121, 11211, 11212) */
 function accts(c){if(!c)return[];if(Array.isArray(c.accts))return c.accts;return c.acct?[{no:c.acct,bank:c.bank||'',tk:'1121'}]:[];}
@@ -790,8 +880,70 @@ async function pickAcct(no,bank){
 const BANKS=[[/eximbank|ngân hàng tmcp xuất nhập khẩu/i,'Eximbank'],[/vietcombank|ngoại thương/i,'Vietcombank'],[/vietinbank|công thương/i,'VietinBank'],[/bidv|đầu tư và phát triển/i,'BIDV'],[/agribank|nông nghiệp và phát triển nông thôn/i,'Agribank'],[/techcombank|kỹ thương/i,'Techcombank'],[/\bmb\s?bank|ngân hàng tmcp quân đội|military commercial/i,'MB Bank'],[/vpbank|việt nam thịnh vượng/i,'VPBank'],[/acb\b|á châu/i,'ACB'],[/sacombank|sài gòn thương tín/i,'Sacombank'],[/tpbank|tiên phong/i,'TPBank'],[/hdbank/i,'HDBank'],[/shb\b|sài gòn - hà nội|sài gòn – hà nội/i,'SHB'],[/vib\b|quốc tế việt nam/i,'VIB'],[/msb\b|hàng hải/i,'MSB'],[/ocb\b|phương đông/i,'OCB'],[/seabank|đông nam á/i,'SeABank'],[/lpbank|lienvietpostbank|lộc phát/i,'LPBank']];
 const guessBank=t=>{t=String(t||'').normalize('NFC');for(const[re,n]of BANKS)if(re.test(t))return n;return'';};
 function meta(){const c=st.co,n=accts(c).length;$('#coName').textContent=c?c.name:'Chưa khai báo công ty';$('#coMeta').textContent=c?[c.mst&&'MST '+c.mst,n&&(n>1?n+' tài khoản ngân hàng':'TK '+accts(c)[0].no),n===1&&accts(c)[0].bank].filter(Boolean).join(' • '):'';}
-function showView(v){if((v==='bank'||v==='prod')&&!can(v))v='cat';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.mb').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(v==='prod')prodStatus();scrollTo(0,0);}
-function renderCards(){
+/* ===== Khung ứng dụng: chọn công ty, menu 4 phân hệ ===== */
+const VW={'cat-kh':['Danh mục','Khách hàng'],'cat-ncc':['Danh mục','Nhà cung cấp'],'cat-nv':['Danh mục','Nhân viên'],'cat-nvl':['Danh mục','Vật tư hàng hóa'],'cat-dm':['Danh mục','Định mức nguyên vật liệu'],ac:['Danh mục','Tài khoản ngân hàng'],'cat-tk':['Danh mục','Tài khoản hạch toán'],tx:['Nhập liệu','Sổ phụ ngân hàng'],'cat-bh':['Nhập liệu','Báo cáo bán hàng'],bank:['Nhập liệu','Lập phiếu thu / chi tiền gửi'],prod:['Nhập liệu','Lập LSX, PN, PX'],rp:['Báo cáo','Kết quả đã lập'],files:['Báo cáo','File đã tải lên'],help:['Hướng dẫn','Hướng dẫn sử dụng từng bước']};
+let CUR='cat-kh';
+function showView(v){
+  if(v==='cat')v='cat-kh';if(!VW[v])v='cat-kh';
+  if((v==='bank'||v==='prod')&&!can(v))v='cat-kh';
+  CUR=v;const id=v.startsWith('cat-')?'cat':v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
+  document.querySelectorAll('.snav .mb').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  $('#crumb').textContent=VW[v][0];$('#ptitle').textContent=VW[v][1];document.title=VW[v][1]+' · '+(st.co?st.co.name:'Kế Toán Tiền Gửi');
+  if(v.startsWith('cat-')){$('#cat-q').value='';renderCat(v.slice(4));}
+  else if(v==='ac')renderAc();else if(v==='tx')renderTx();else if(v==='rp')renderRp();else if(v==='prod')prodStatus();else if(v==='files')renderSaved();else if(v==='bank')txInfo();
+  $('#side').classList.remove('open');scrollTo(0,0);
+}
+function showPicker(){$('#app').classList.add('hide');$('#gate').classList.add('hide');$('#picker').classList.remove('hide');closeM();renderPicker();renderAuth();}
+function enterApp(){if(!st.co)return showPicker();$('#picker').classList.add('hide');$('#gate').classList.add('hide');$('#app').classList.remove('hide');showView(CUR);}
+function renderPicker(){
+  const q=norm(($('#pk-q')||{}).value||''),cur=S.docs.cfg&&S.docs.cfg.cur,all=cos(),l=all.filter(c=>!q||norm([c.name,c.mst,...accts(c).map(a=>a.no+' '+a.bank)].join(' ')).includes(q));
+  $('#pk-who').textContent=A.mode==='local'?'Dữ liệu lưu trên trình duyệt này':((A.name||A.email||'')+(A.admin?' · Admin':''));
+  $('#pk-add').classList.toggle('hide',!can('co'));
+  $('#pk-list').innerHTML=l.length?l.map(c=>`<button class="coc ${c.id===cur?'on':''}" data-act="pick" data-id="${c.id}"><b>${esc(c.name)}</b><small>${esc(c.mst?'MST '+c.mst:'Chưa có mã số thuế')}</small><span>${esc(accts(c).map(a=>a.no+(a.bank?' · '+a.bank:'')).join(' | ')||'Chưa khai báo tài khoản ngân hàng')}</span>${c.id===cur?'<em>Làm gần nhất</em>':''}</button>`).join('')
+    :`<div class="empty">${all.length?'Không tìm thấy công ty phù hợp.':can('co')?'Chưa có công ty nào. Bấm <b>+ Thêm công ty</b> để bắt đầu.':'Chưa có công ty nào được giao cho bạn. Hãy nhờ Admin cấp quyền công ty.'}</div>`;
+}
+const dropHtml=(t,info)=>`<div class="drop" id="d-${t}"><div class="modes"><label><input type="radio" name="m-${t}" value="fill"> Điền vào dữ liệu đã có</label><label><input type="radio" name="m-${t}" value="new" checked> Tải mới dữ liệu</label></div><input type="file" accept="${t==='tx'?'.xls,.xlsx,.pdf':'.xls,.xlsx'}" data-w="${t}"${can('up')?'':' disabled'}><span>${esc(info||'')}</span></div>`;
+const CATSUB={kh:'Mã, tên, địa chỉ, mã số thuế khách hàng (file Danh sách khách hàng xuất từ phần mềm kế toán). Dùng để nhận đối tượng trên phiếu thu.',ncc:'Mã, tên, địa chỉ, mã số thuế nhà cung cấp. Dùng để nhận đối tượng trên phiếu chi.',nv:'Mã, tên, phòng ban, chức danh, CMND / CCCD, số tài khoản, ngân hàng. Dùng để nhận các khoản tạm ứng, hoàn ứng, trả lương.',nvl:'Mã, tên, đơn vị tính, TK kho và đơn giá của vật tư hàng hóa. Đơn giá dùng để tính giá vốn khi lập LSX, PX.',dm:'Định mức nguyên vật liệu cho từng thành phẩm (file xuất từ phần mềm kế toán).',tk:'Hệ thống tài khoản của công ty (Số tài khoản, Tên tài khoản). Khi lập phiếu, ô TK Nợ / TK Có gợi ý theo danh sách này và cảnh báo tài khoản không có trong danh sách.',bh:'Sổ chi tiết bán hàng xuất từ phần mềm kế toán. Dùng để lập Lệnh sản xuất, Phiếu nhập kho, Phiếu xuất kho.'};
+function renderCat(t){
+  $('#cat-h').textContent=TY[t][0];$('#cat-sub').textContent=CATSUB[t]||'';
+  $('#cat-acts').innerHTML=`<button class="sec" data-act="ds-tpl" data-id="${t}">Tải file mẫu</button><button class="sec" data-act="ds-cur" data-id="${t}">Tải dữ liệu hiện có</button>`;
+  $('#cat-drop').innerHTML=dropHtml(t,dsInfo(t));setDrop(t,dsInfo(t),!!D[t].length);
+  catTable(t);
+}
+function catTable(t){
+  const q=norm($('#cat-q').value),rows=q?D[t].filter(r=>norm(r.join(' ')).includes(q)):D[t],MX=300,H=HD[t];
+  $('#cat-n').textContent=D[t].length?(q?rows.length+' / ':'')+D[t].length+' '+TY[t][1]+(rows.length>MX?' (hiển thị '+MX+' dòng đầu)':''):'';
+  $('#cat-tbl').innerHTML=D[t].length?`<table><thead><tr><th>#</th>${H.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,MX).map((r,i)=>`<tr><td>${i+1}</td>${H.map((h,j)=>typeof r[j]==='number'?`<td class="num">${fmt(r[j])}</td>`:`<td class="nm" title="${esc(r[j])}">${esc(r[j])}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="msg" style="padding:14px">Chưa có dữ liệu. Chọn file ở trên để tải lên.</p>';
+}
+function renderAc(){
+  const l=accts(st.co);
+  $('#ac-drop').innerHTML=dropHtml('ac','Tải file Excel danh sách tài khoản (Số tài khoản, Ngân hàng, TK kế toán)');
+  $('#ac-l').innerHTML=(l.length?l:[{no:'',bank:'',tk:'1121'}]).map(acRow).join('');$('#ac-er').textContent='';
+  document.querySelectorAll('#v-ac input,#v-ac [data-act^=ac-]').forEach(e=>{if(!e.dataset.w)e.disabled=!can('co');});
+}
+async function acSave(){
+  const er=$('#ac-er');er.className='msg er';
+  if(!can('co')){er.textContent='Bạn không có quyền sửa thông tin công ty.';return;}
+  const ac=[...document.querySelectorAll('#ac-l tr')].map(r=>({no:r.querySelector('.ac-no').value.trim(),bank:r.querySelector('.ac-bank').value.trim(),tk:r.querySelector('.ac-tk').value.trim()||'1121'})).filter(a=>a.no);
+  const dup=ac.find((a,i)=>ac.findIndex(b=>acNo(b.no)===acNo(a.no))!==i);if(dup){er.textContent='Số tài khoản '+dup.no+' bị trùng.';return;}
+  await saveAccts(ac);renderAcctSel($('#acct').value);er.className='msg';er.textContent='Đã lưu '+ac.length+' tài khoản ngân hàng.';
+}
+function renderTx(listOnly){
+  const l=accts(st.co);
+  if(!listOnly){
+    if(st.txAcct==null)st.txAcct=l.length===1?'0':'';
+    $('#txAcct').innerHTML='<option value="">Tự nhận theo số tài khoản trên sổ phụ</option>'+l.map((a,i)=>`<option value="${i}">${esc(a.no+(a.bank?' — '+a.bank:'')+' ('+(a.tk||'1121')+')')}</option>`).join('');
+    $('#txAcct').value=st.txAcct&&l[+st.txAcct]?st.txAcct:'';
+    $('#tx-drop').innerHTML=dropHtml('tx',st.tx.length?'Đang dùng: '+(st.txName||'sổ phụ')+' — '+st.tx.length+' giao dịch':'Chọn file sổ phụ (.xls, .xlsx, .pdf)');
+  }
+  const sel=$('#txAcct').value!==''?l[+$('#txAcct').value]:null;
+  const recs=files().filter(x=>x.r.type==='tx'&&(!sel||acNo(x.r.acct)===acNo(sel.no)));
+  const bn=no=>{const a=accts(st.co).find(x=>acNo(x.no)===acNo(no));return a&&a.bank?' · '+a.bank:'';};
+  $('#tx-list').innerHTML=recs.length?`<table><thead><tr><th>Tài khoản</th><th>Kỳ sổ phụ</th><th>Tên file</th><th>Số giao dịch</th><th>Ngày tải</th><th></th></tr></thead><tbody>${recs.map(({k,r})=>`<tr><td>${esc((r.acct||'Chưa rõ')+bn(r.acct))}</td><td>${esc((r.from||'')+(r.to&&r.to!==r.from?' – '+r.to:''))}</td><td class="nm" title="${esc(r.name)}">${esc(r.name)}</td><td class="num">${r.n}</td><td>${fdt(r.at)}</td><td>${can('bank')?`<button class="sm" data-act="st-open" data-id="${k}">Lập phiếu</button> `:''}<button class="sec sm" data-act="fl-dl" data-id="${k}">Tải gốc</button> <button class="sec sm" data-act="st-xls" data-id="${k}">Tải Excel</button> ${can('del')?`<button class="sec sm" data-act="fl-del" data-id="${k}">Xóa</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="msg" style="padding:14px">'+(sel?'Chưa có sổ phụ nào của tài khoản này.':'Chưa có sổ phụ nào được tải lên.')+'</p>';
+}
+
+function renderCards(){return;
   $('#cards').innerHTML=Object.keys(TY).map(t=>`<div class="drop" id="d-${t}"><b>${TY[t][0]}</b><div class="modes"><label><input type="radio" name="m-${t}" value="fill"> Điền vào dữ liệu đã có</label><label><input type="radio" name="m-${t}" value="new" checked> Tải mới dữ liệu</label></div><input type="file" accept="${t==='tx'?'.xls,.xlsx,.pdf':'.xls,.xlsx'}" data-w="${t}"><span>Chưa tải</span>${t==='tx'?'':`<div class="lk"><button class="lnk" data-act="ds-cur" data-id="${t}">Tải dữ liệu hiện có</button><button class="lnk" data-act="ds-tpl" data-id="${t}">Tải file mẫu</button></div>`}</div>`).join('');
 }
 /* --- bộ dữ liệu theo công ty (chia khối ≤200KB) --- */
@@ -809,7 +961,7 @@ async function dsSave(t,cid,rows,file,mode){
   for(let i=0;i<ch.length;i++)await sSet('dsc_'+t+'_'+cid+'_'+i,{rows:JSON.stringify(ch[i])});
   await sSet('dsm_'+t+'_'+cid,{chunks:ch.length,count:rows.length,file,at:Date.now(),mode});
 }
-function applyDS(t){if(t==='kh'||t==='ncc')st[t]=D[t].map(r=>mkParty(...r));
+function applyDS(t){if(t==='kh'||t==='ncc')st[t]=D[t].map(r=>mkParty(...r));if(t==='tk')st.tkSet=new Set(D.tk.map(r=>String(r[0])));
   if(t==='nv')st.nv=D.nv.map(r=>({...mkParty(r[0],r[1],r[2],''),dept:r[2],title:r[3],cmnd:r[4]||'',acct:r[5]||'',bankName:r[6]||'',nv:true}));}
 function dsInfo(t){const m=st.co&&(S.docs['dsm_'+t+'_'+st.co.id]||S.docs[t+'_'+st.co.id]);return D[t].length?`Đã lưu: ${D[t].length} ${TY[t][1]}${m&&m.file?' ('+m.file+(m.at?', '+fdt(m.at):'')+')':''}. Chọn file để cập nhật.`:'Chưa tải';}
 function mergeRows(t,cur,add){
@@ -833,18 +985,18 @@ async function coSave(id){
   const ac=[...document.querySelectorAll('#f-ac tr')].map(r=>({no:r.querySelector('.ac-no').value.trim(),bank:r.querySelector('.ac-bank').value.trim(),tk:r.querySelector('.ac-tk').value.trim()||'1121'})).filter(a=>a.no);
   const dup=ac.find((a,i)=>ac.findIndex(b=>acNo(b.no)===acNo(a.no))!==i);if(dup){$('#f-er').textContent='Số tài khoản '+dup.no+' bị trùng.';return;}
   await sSet('co_'+cid,{id:cid,name,mst:v('mst'),accts:ac,acct:ac[0]?ac[0].no:'',bank:ac[0]?ac[0].bank:'',pt:v('pt')||'PT',pc:v('pc')||'UNC',at:old?old.at:Date.now(),by:old?old.by||'':A.uid||''});
-  closeM();loadCompany(cid);
+  closeM();loadCompany(cid);enterApp();
 }
 async function delFiles(rec){await sDel('f_'+rec.sid);if(rec.assetId&&S.assets)try{await S.assets.delete(rec.assetId);}catch(e){}}
 async function coDel(id,b){
   if(!can('co'))return;
   if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Bấm lần nữa để xác nhận xóa';return;}
   for(const k of Object.keys(S.docs).sort((a,b)=>(a==='co_'+id)-(b==='co_'+id))){
-    if(k==='co_'+id||/^(kh|ncc)_/.test(k)&&k.endsWith('_'+id)||new RegExp('^ds[mc]_[a-z]+_'+id+'(_|$)').test(k)||k.startsWith('st_'+id+'_')||k.startsWith('fl_'+id+'_')){if(/^(st|fl)_/.test(k))await delFiles(S.docs[k]);await sDel(k);}
+    if(k==='co_'+id||/^(kh|ncc)_/.test(k)&&k.endsWith('_'+id)||new RegExp('^ds[mc]_[a-z]+_'+id+'(_|$)').test(k)||k.startsWith('st_'+id+'_')||k.startsWith('fl_'+id+'_')||k.startsWith('rp_'+id+'_')){if(/^(st|fl)_/.test(k))await delFiles(S.docs[k]);if(/^rp_/.test(k))await rpBlobDel(S.docs[k]);await sDel(k);}
   }
   closeM();const l=cos();
-  if(l.length)loadCompany(l[0].id);
-  else{st.co=null;for(const t in D){D[t]=[];}st.kh=[];st.ncc=[];st.nv=[];st.tx=[];meta();renderSaved();$('#res').classList.add('hide');$('#go').disabled=true;$('#dl-all').disabled=true;coForm(null,true);}
+  {for(const t in D){D[t]=[];}st.kh=[];st.ncc=[];st.nv=[];st.tx=[];meta();renderSaved();$('#res').classList.add('hide');$('#go').disabled=true;$('#dl-all').disabled=true;}
+  st.co=null;meta();showPicker();
 }
 function swForm(){modal('<h2>Chuyển công ty</h2><div class="list">'+cos().map(c=>`<button class="sec ${st.co&&st.co.id===c.id?'on':''}" data-act="sw" data-id="${c.id}"><b>${esc(c.name)}</b><br><small>${esc([c.mst&&'MST '+c.mst,...accts(c).map(a=>a.no+(a.bank?' '+a.bank:''))].filter(Boolean).join(' • '))}</small></button>`).join('')+'</div><div class="row"><button class="sec" data-act="close">Đóng</button></div>');}
 function loadCompany(id){
@@ -852,13 +1004,14 @@ function loadCompany(id){
   st.co=c;st.tx=[];st.thu=[];st.chi=[];st.tot=null;st.own=c.mst||'';st.prod=null;
   meta();$('#acct').value='';renderAcctSel('');$('#pt').value=c.pt||'PT';$('#pc').value=c.pc||'UNC';
   for(const t of Object.keys(D)){D[t]=dsLoad(t,id).rows;applyDS(t);setDrop(t,dsInfo(t),!!D[t].length);}
-  setDrop('tx','Chưa tải (.xls / .xlsx / .pdf)',false);
+  st.txName='';
   $('#go').disabled=true;$('#dl-all').disabled=true;$('#res').classList.add('hide');$('#pres').classList.add('hide');txInfo();note('');
   if(!S.docs.cfg||S.docs.cfg.cur!==id)sSet('cfg',{cur:id});
-  renderSaved();prodStatus();
+  renderSaved();prodStatus();st.txAcct=null;
+  if(!$('#app').classList.contains('hide'))showView(CUR);
 }
 function updCo(k,v){if(!can('co'))return;const c={...st.co,[k]:v};st.co=c;sSet('co_'+c.id,c);meta();}
-const txInfo=()=>{$('#txinfo').textContent=st.tx.length?'Sổ phụ đang dùng: '+st.tx.length+' giao dịch.':'Chưa có sổ phụ: vào Tải danh mục để tải sổ phụ, hoặc mở lại một sổ phụ trong "File đã lưu".';};
+const txInfo=()=>{$('#txinfo').textContent=st.tx.length?'Sổ phụ đang dùng: '+(st.txName?st.txName+', ':'')+st.tx.length+' giao dịch.':'Chưa có sổ phụ: vào Nhập liệu → Sổ phụ ngân hàng để tải sổ phụ hoặc chọn một sổ phụ đã tải.';};
 /* --- tải lên --- */
 const isLocal=()=>!!(S.coll&&S.coll.local);
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
@@ -885,31 +1038,82 @@ async function saveStatement(f,r,isPdf,mode){
 async function onUpload(t,f){
   if(!f)return;
   if(!can('up')){note('Bạn không có quyền tải dữ liệu lên.',1);return;}
-  if(!st.co){note('Hãy khai báo công ty trước (nút "Thêm công ty").',1);return;}
+  if(!st.co){note('Hãy chọn công ty trước.',1);return;}
   const sp=$('#d-'+t).querySelector('span'),mode=(document.querySelector('input[name="m-'+t+'"]:checked')||{value:'new'}).value;
   try{
     sp.textContent='Đang đọc '+f.name+'…';
     if(t==='tx'){
       const isPdf=/\.pdf$/i.test(f.name),r=isPdf?await parsePdf(f):parseTx(await readAoa(f,null,1));
+      const sel=accts(st.co)[+($('#txAcct')||{}).value],selNo=($('#txAcct')||{}).value!==''&&sel?sel.no:'';
+      if(!r.acct&&selNo){r.acct=selNo;if(!r.bank)r.bank=sel.bank;}
+      const other=selNo&&r.acct&&acNo(r.acct)!==acNo(selNo);
       let tx=r.tx;
       if(mode==='fill'&&st.tx.length){const k=x=>[x.date,x.cr,x.dr,x.content].join('|'),s=new Set(st.tx.map(k)),base=Math.max(...st.tx.map(x=>x.idx))+1;tx=st.tx.concat(tx.filter(x=>!s.has(k(x))).map(x=>({...x,idx:x.idx+base})));}
-      st.tx=tx;st.tot=mode==='fill'?null:r.tot;st.own=st.co.mst||r.own;const addMsg=await pickAcct(r.acct,r.bank);
+      st.tx=tx;st.txName=f.name;st.tot=mode==='fill'?null:r.tot;st.own=st.co.mst||r.own;const addMsg=await pickAcct(r.acct,r.bank);
       setDrop('tx',f.name+' — '+r.tx.length+' giao dịch trong file; đang dùng '+tx.length+' giao dịch',true);
       $('#go').disabled=false;txInfo();
       await saveStatement(f,r,isPdf,mode);
       if(r.lost)note('Đã đọc '+r.tx.length+' giao dịch, nhưng '+r.lost+' giao dịch không tách được diễn giải vì file Excel này được chuyển từ PDF (diễn giải cả trang dồn vào một ô). Để có đủ diễn giải, anh/chị nên tải thẳng file PDF sổ phụ gốc.',1);
-      else note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' sổ phụ.'+addMsg+' Vào "Xử lý dữ liệu → Tạo phiếu thu / chi tiền gửi" để lập phiếu.');
+      else note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' sổ phụ'+(r.acct?' tài khoản '+r.acct:'')+'.'+(other?' Lưu ý: số tài khoản trên sổ phụ khác tài khoản đang chọn, ứng dụng dùng số tài khoản trên sổ phụ.':'')+addMsg+' Vào "Nhập liệu → Lập phiếu thu / chi tiền gửi" để lập phiếu.');
+      {const ix=accts(st.co).findIndex(a=>acNo(a.no)===acNo(r.acct));if(ix>=0)st.txAcct=String(ix);}
+      if(CUR==='tx')renderTx();
+    }else if(t==='ac'){
+      if(!can('co'))throw new Error('bạn không có quyền sửa thông tin công ty.');
+      const parsed=parseAC(await readAoa(f,null,0));if(!parsed.length)throw new Error('không đọc được tài khoản nào.');
+      const cur=mode==='fill'?accts(st.co).slice():[];
+      for(const a of parsed){const i=cur.findIndex(x=>acNo(x.no)===acNo(a.no));if(i>=0)cur[i]={...cur[i],...a,bank:a.bank||cur[i].bank};else cur.push(a);}
+      await saveAccts(cur);await saveFileRec('ac',f,parsed.length,mode);renderAc();
+      note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' danh sách tài khoản ngân hàng: '+parsed.length+' tài khoản trong file, hiện có '+cur.length+'.');
     }else{
       const parsed=PARSE[t](await readAoa(f,RE[t],RAWT[t]));
       if(!parsed.length)throw new Error('không đọc được dòng dữ liệu nào.');
       const rows=mode==='fill'?mergeRows(t,D[t],parsed):parsed;
       D[t]=rows;applyDS(t);
       await dsSave(t,st.co.id,rows,f.name,mode);await saveFileRec(t,f,parsed.length,mode);
-      setDrop(t,dsInfo(t),true);prodStatus();
+      setDrop(t,dsInfo(t),true);prodStatus();if(CUR==='cat-'+t)catTable(t);
       note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' '+TY[t][0].toLowerCase()+': '+parsed.length+' '+TY[t][1]+' trong file, hiện có '+rows.length+'.');
     }
   }catch(err){setDrop(t,'Lỗi: '+(err.message||err),false);note('Không đọc được '+f.name+': '+(err.message||err),1);}
 }
+/* --- Báo cáo: lưu file kết quả để tải lại (nội dung tách khối, Firebase lưu ở nhánh riêng không tự đồng bộ) --- */
+const RPG={bank:'Phiếu thu / chi tiền gửi',prod:'LSX, PN, PX'};
+const blobRef=(cid,id)=>FB.db.collection('companies').doc(cid).collection('files').doc(id);
+async function blobPut(cid,id,d){if(A.fb&&S.coll&&S.coll.fb)return blobRef(cid,id).set(d);S.docs[id]=d;if(S.coll)await S.coll.doc(id).set(d);}
+async function blobGet(cid,id){if(A.fb&&S.coll&&S.coll.fb){const x=await blobRef(cid,id).get();return x.exists?x.data():null;}return S.docs[id]||null;}
+async function blobDel(cid,id){try{if(A.fb&&S.coll&&S.coll.fb)await blobRef(cid,id).delete();else{delete S.docs[id];if(S.coll)await S.coll.doc(id).delete();}}catch(e){}}
+async function rpBlobDel(r){if(r)for(let i=0;i<(r.parts||1);i++)await blobDel(r.cid,'rpf_'+r.cid+'_'+r.sid+'_'+i);}
+const txPeriod=()=>{if(!st.tx.length)return'';const k=st.tx.map(t=>keyOf(t.date)).sort((a,b)=>a-b),f=x=>{const s=String(x);return s.slice(6)+'/'+s.slice(4,6)+'/'+s.slice(0,4);};return f(k[0])+(k[0]!==k[k.length-1]?' – '+f(k[k.length-1]):'');};
+const bankTag=()=>{const a=acNo($('#acct').value);return a?'_TK'+a:'';};
+const bankInfo=k=>[($('#acct').value.trim()?'TK '+$('#acct').value.trim():''),$('#bank').value.trim(),txPeriod(),k?(k==='thu'?st.thu.length+' phiếu thu':st.chi.length+' phiếu chi'):st.thu.length+' phiếu thu, '+st.chi.length+' phiếu chi'].filter(Boolean).join(' · ');
+const prodInfo=()=>st.prod?st.prod.lsx.length+' lệnh sản xuất':'';
+async function saveReport(name,data,grp,info){
+  if(!st.co||!S.coll)return;
+  try{
+    const u=data instanceof Uint8Array?data:new Uint8Array(data),b=b64(u),cid=st.co.id,sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),CH=700000,n=Math.max(1,Math.ceil(b.length/CH));
+    for(let i=0;i<n;i++)await blobPut(cid,'rpf_'+cid+'_'+sid+'_'+i,{b64:b.slice(i*CH,(i+1)*CH)});
+    await sSet('rp_'+cid+'_'+sid,{cid,sid,name,grp,info:info||'',at:Date.now(),by:A.name||A.email||'',size:u.length,parts:n});
+    if(CUR==='rp')renderRp();
+  }catch(e){note('Đã tạo file nhưng chưa lưu được vào Báo cáo: '+((e&&(e.message||e.code))||e),1);}
+}
+const rps=()=>st.co?Object.keys(S.docs).filter(k=>k.startsWith('rp_'+st.co.id+'_')).map(k=>({k,r:S.docs[k]})).sort((a,b)=>b.r.at-a.r.at):[];
+const fsz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const fdtm=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+function renderRp(){
+  const g=$('#rp-k').value,l=rps().filter(x=>!g||x.r.grp===g);
+  $('#rp-list').innerHTML=l.length?`<table><thead><tr><th>Loại</th><th>Tên file</th><th>Nội dung</th><th>Người lập</th><th>Thời gian</th><th>Dung lượng</th><th></th></tr></thead><tbody>${l.map(({k,r})=>`<tr><td>${esc(RPG[r.grp]||'')}</td><td class="nm" title="${esc(r.name)}">${esc(r.name)}</td><td class="nm" title="${esc(r.info)}">${esc(r.info)}</td><td>${esc(r.by||'')}</td><td>${fdtm(r.at)}</td><td class="num">${fsz(r.size||0)}</td><td><button class="sm" data-act="rp-dl" data-id="${k}">Tải về</button> ${can('del')?`<button class="sec sm" data-act="rp-del" data-id="${k}">Xóa</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="msg" style="padding:14px">Chưa có file kết quả nào. File được lưu vào đây mỗi khi bấm Tải về ở màn hình Lập phiếu thu / chi hoặc Lập LSX, PN, PX.</p>';
+}
+async function rpDl(k){
+  const r=S.docs[k],m=$('#rp-msg');m.className='msg';m.textContent='Đang tải…';
+  try{let b='';for(let i=0;i<(r.parts||1);i++){const d=await blobGet(r.cid,'rpf_'+r.cid+'_'+r.sid+'_'+i);if(!d)throw new Error('thiếu dữ liệu file.');b+=d.b64;}
+    const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);m.textContent='';await sf(r.name,u,'#rp-msg');}
+  catch(e){m.className='msg er';m.textContent='Không tải được file: '+((e&&(e.message||e.code))||e);}
+}
+async function rpDel(k,b){
+  if(!can('del'))return;
+  if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Xác nhận xóa';return;}
+  await rpBlobDel(S.docs[k]);await sDel(k);renderRp();
+}
+
 /* --- File đã lưu --- */
 const files=()=>Object.keys(S.docs).filter(k=>st.co&&(k.startsWith('fl_'+st.co.id+'_')||k.startsWith('st_'+st.co.id+'_'))).map(k=>({k,r:S.docs[k]})).sort((a,b)=>b.r.at-a.r.at);
 function renderSaved(){
@@ -921,7 +1125,7 @@ function openSt(k){
   if(!rec.rows){note('Sổ phụ này quá lớn nên chỉ lưu file gốc; hãy tải file gốc rồi tải lên lại.',1);return;}
   st.tx=JSON.parse(rec.rows).map((r,i)=>({idx:r[5]!=null?r[5]:i,id:'',date:r[0],cr:r[1],dr:r[2],content:r[3],party:r[4]||''}));
   st.tot=rec.tot?JSON.parse(rec.tot):null;st.own=st.co.mst||rec.own;if(rec.acct)renderAcctSel(rec.acct);
-  setDrop('tx',rec.name+' — '+rec.n+' giao dịch (đã lưu)',true);$('#go').disabled=false;txInfo();
+  st.txName=rec.name;setDrop('tx',rec.name+' — '+rec.n+' giao dịch (đã lưu)',true);$('#go').disabled=false;txInfo();
   showView('bank');note('Đã mở lại sổ phụ "'+rec.name+'". Bấm "Lập phiếu tự động" để ghép.');
 }
 /* Tải file về: dùng chức năng tải của claude.ai nếu có, nếu không thì tải trực tiếp bằng trình duyệt */
@@ -935,7 +1139,7 @@ async function saver(){
   }};
 }
 async function sf(filename,data,sel){
-  const m=$(sel||'#smsg');m.className='msg';m.textContent='';
+  const m=$(sel||'#msg');m.className='msg';m.textContent='';
   try{
     const d=await saver();
     await d.save({filename,data});m.textContent='Đã tạo file '+filename+'.';return true;
@@ -945,26 +1149,26 @@ async function sf(filename,data,sel){
   }
 }
 async function dlFile(k){
-  const rec=S.docs[k],f=S.docs['f_'+rec.sid],m=$('#smsg');
+  const rec=S.docs[k],f=S.docs['f_'+rec.sid],m=$('#msg');
   try{
     let data;
     if(f){const bin=atob(f.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);data=u;}
     else if(rec.assetId)data=await(await fetch('/_blob/'+rec.assetId)).arrayBuffer();
-    else{m.className='msg';m.textContent='File gốc quá lớn nên không được lưu. '+(rec.type==='tx'?'Hãy dùng "Tải Excel".':'Hãy dùng "Tải dữ liệu hiện có" ở mục Tải danh mục.');return;}
+    else{m.className='msg';m.textContent='File gốc quá lớn nên không được lưu. '+(rec.type==='tx'?'Hãy dùng "Tải Excel".':'Hãy dùng "Tải dữ liệu hiện có" trong Danh mục.');return;}
     await sf(rec.name,data);
   }catch(e){m.className='msg er';m.textContent='Không đọc được file đã lưu: '+(e.message||e);}
 }
 function aoaXlsx(aoa,wch,name){needLib('XLSX','Excel');const ws=XLSX.utils.aoa_to_sheet(aoa);if(wch)ws['!cols']=wch.map(x=>({wch:x}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,name||'Sheet1');return XLSX.write(wb,{bookType:'xlsx',type:'array'});}
 async function dlStXls(k){
   const rec=S.docs[k];
-  if(!rec.rows){$('#smsg').textContent='Sổ phụ này quá lớn nên không có bản Excel; hãy tải file gốc.';return;}
+  if(!rec.rows){note('Sổ phụ này quá lớn nên không có bản Excel; hãy tải file gốc.',1);return;}
   const aoa=[['Sổ phụ ngân hàng — '+st.co.name],['Số tài khoản: '+(rec.acct||st.co.acct||'')+'   Kỳ: '+rec.from+' - '+rec.to],[],['Ngày','Ghi có','Ghi nợ','Nội dung giao dịch','Đơn vị chuyển / thụ hưởng'],...JSON.parse(rec.rows).map(r=>r.slice(0,5))];
   await sf('So_phu_'+slug(st.co.name)+'_'+rec.name.replace(/\.[^.]+$/,'').replace(/[^\w.-]+/g,'_')+'.xlsx',aoaXlsx(aoa,[12,16,16,80,40],'So phu'));
 }
 async function delFile(k,b){
   if(!can('del'))return;
   if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Xác nhận xóa';return;}
-  await delFiles(S.docs[k]);await sDel(k);renderSaved();
+  await delFiles(S.docs[k]);await sDel(k);renderSaved();if(CUR==='tx')renderTx(true);
 }
 const dsFile=(t,suf)=>slug(TY[t][0])+'_'+slug(st.co?st.co.name:'')+suf+'.xlsx';
 document.addEventListener('change',async e=>{
@@ -973,6 +1177,8 @@ document.addEventListener('change',async e=>{
   if(el.id==='acctSel'){const l=accts(st.co);if(el.value!=='')useAcct(l[+el.value]);else{$('#acct').value='';$('#bank').value='';$('#tk').value='1121';$('#acct').focus();}retk();return;}
   if(el.id==='acct'){const f=findAcct(el.value);if(f)renderAcctSel(f.no);else $('#acctSel').value='';return;}
   if(el.id==='tk'){retk();return;}
+  if(el.id==='txAcct'){st.txAcct=el.value;renderTx(true);return;}
+  if(el.id==='rp-k'){renderRp();return;}
   if(el.dataset.um){const u=UM[el.dataset.um];if(!u)return;
     if(el.dataset.p){u.perm=u.perm||{};u.perm[el.dataset.p]=el.checked;}
     else{const c=el.dataset.c,l=new Set(u.cos||[]);el.checked?l.add(c):l.delete(c);u.cos=[...l];}
@@ -1002,20 +1208,26 @@ document.addEventListener('click',e=>{
   else if(a==='pw-ok'&&A.fb)fbChangePw();
   else if(a==='pw-ok')pwSubmit(id);else if(a==='pw-out')pwLogout();else if(a==='pw-focus'){const f=$('#pw1');if(f)f.focus();}
   else if(a==='pw-change')modal('<h2>Đổi mật khẩu</h2>'+pwForm('change'));
-  else if(a==='close')closeM();else if(a==='sw'){closeM();loadCompany(id);}
-  else if(a==='ac-add')$('#f-ac').insertAdjacentHTML('beforeend',acRow({tk:'1121'}));
+  else if(a==='close')closeM();else if(a==='sw'){closeM();loadCompany(id);enterApp();}
+  else if(a==='ac-add')(b.closest('.mbox')||b.closest('section')).querySelector('tbody').insertAdjacentHTML('beforeend',acRow({tk:'1121'}));
+  else if(a==='ac-save')acSave();
+  else if(a==='pick'){loadCompany(id);enterApp();}
+  else if(a==='rp-dl')rpDl(id);else if(a==='rp-del')rpDel(id,b);
+  else if(a==='tx-new'){showView('tx');}
   else if(a==='ac-rm')b.closest('tr').remove();
   else if(a==='co-ok')coSave(id);else if(a==='co-del')coDel(id,b);
   else if(a==='st-open')openSt(id);else if(a==='fl-dl')dlFile(id);else if(a==='st-xls')dlStXls(id);else if(a==='fl-del')delFile(id,b);
+  else if(a==='ds-cur'&&id==='ac'){const l=accts(st.co);if(!l.length){note('Chưa có tài khoản ngân hàng nào.',1);return;}sf(dsFile(id,''),aoaXlsx([HD.ac,...l.map(x=>[x.no,x.bank,x.tk||'1121'])],[20,30,14]));}
   else if(a==='ds-cur'){if(!D[id].length){note('Chưa có dữ liệu '+TY[id][0].toLowerCase()+' để tải về.',1);return;}sf(dsFile(id,''),aoaXlsx([HD[id],...D[id]],HD[id].map(()=>20)),'#msg');}
   else if(a==='ds-tpl')sf(dsFile(id,'_mau'),aoaXlsx([HD[id]],HD[id].map(()=>20)),'#msg');
   }catch(err){note(err.message||String(err),1);}
 });
-document.addEventListener('input',e=>{if(e.target.id==='um-q'){clearTimeout(umT);const q=e.target.value.trim();umT=setTimeout(()=>umSearch(q),250);}});
+document.addEventListener('input',e=>{if(e.target.id==='pk-q'){renderPicker();return;}if(e.target.id==='cat-q'&&CUR.startsWith('cat-')){catTable(CUR.slice(4));return;}if(e.target.id==='um-q'){clearTimeout(umT);const q=e.target.value.trim();umT=setTimeout(()=>umSearch(q),250);}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^fb-[nep]$/.test(e.target.id)){const b=$('#fb-go');if(b)b.click();return;}if(e.key==='Enter'&&/^pw[012]$/.test(e.target.id)){const b=document.querySelector('[data-act=pw-ok]');if(b)b.click();}});
 document.addEventListener('focusin',e=>{if(e.target.id==='um-q'&&!e.target.value)umSearch('');});
-$('#b-add').onclick=()=>coForm(null,false);
-$('#b-sw').onclick=()=>cos().length?swForm():can('co')?coForm(null,true):note('Chưa có công ty nào được giao cho bạn.',1);
+$('#pk-add').onclick=()=>coForm(null,false);
+$('#b-sw').onclick=()=>showPicker();
+$('#b-menu').onclick=()=>$('#side').classList.toggle('open');
 $('#b-edit').onclick=()=>st.co&&coForm(st.co);
 $('#dl-all').onclick=()=>dlAll();
 async function dlAll(){
@@ -1023,8 +1235,8 @@ async function dlAll(){
   const ks=['thu','chi'].filter(k=>st[k].length);if(!ks.length)return;
   const nm={thu:'Phieu_thu_tien_gui',chi:'Phieu_chi_tien_gui'},tag=slug(st.co?st.co.name:'');
   try{needLib('XLSX','Excel');}catch(e){$(m).className='msg er';$(m).textContent=e.message;return;}
-  try{needLib('JSZip','nén zip');const z=new JSZip();ks.forEach(k=>z.file(nm[k]+'.xlsx',xl(k)));const data=await z.generateAsync({type:'uint8array'});if(await sf('Phieu_thu_chi_'+tag+'.zip',data,m))return;}catch(e){}
-  for(const k of ks)await sf(nm[k]+'_'+tag+'.xlsx',xl(k),m);
+  try{needLib('JSZip','nén zip');const z=new JSZip();ks.forEach(k=>z.file(nm[k]+'.xlsx',xl(k)));const data=await z.generateAsync({type:'uint8array'}),fn='Phieu_thu_chi_'+tag+bankTag()+'.zip';await saveReport(fn,data,'bank',bankInfo());if(await sf(fn,data,m))return;}catch(e){}
+  for(const k of ks){const fn=nm[k]+'_'+tag+bankTag()+'.xlsx',d=xl(k);await saveReport(fn,d,'bank',bankInfo(k));await sf(fn,d,m);}
 }
 
 $('#go').onclick=()=>{
@@ -1056,7 +1268,8 @@ async function dl(kind){
   const m=$('#xmsg');m.className='msg';m.textContent='';
   if(!st[kind].length){m.textContent='Không có dòng nào để xuất.';return;}
   try{needLib('XLSX','Excel');}catch(e){m.className='msg er';m.textContent=e.message;return;}
-  await sf((kind==='thu'?'Phieu_thu_tien_gui':'Phieu_chi_tien_gui')+'_'+slug(st.co?st.co.name:'')+'.xlsx',xl(kind),'#xmsg');
+  const fn=(kind==='thu'?'Phieu_thu_tien_gui':'Phieu_chi_tien_gui')+'_'+slug(st.co?st.co.name:'')+bankTag()+'.xlsx',d=xl(kind);
+  await saveReport(fn,d,'bank',bankInfo(kind));await sf(fn,d,'#xmsg');
 }
 $('#x-thu').onclick=()=>dl('thu');$('#x-chi').onclick=()=>dl('chi');
 
@@ -1223,11 +1436,11 @@ function renderProd(){
   $('#t-prod').innerHTML=P.lsx.map((L,i)=>`<tr class="${L.kind==='goc'&&!L.miss?'':'warn'}"><td>${i+1}</td><td>${L.date}</td><td>${L.no}</td><td>${esc(L.code)}</td><td class="nm" title="${esc(L.name)}">${esc(L.name)}</td><td class="num">${L.qty}</td><td class="num">${L.rows.length}</td><td><span class="bd ${cls[L.kind]}">${esc(L.info)}</span></td><td class="num">${L.uc===''?'—':fmt(Math.round(L.uc))}</td><td>${L.rows.length&&L.miss?'Thiếu đơn giá '+L.miss+' NVL':''}</td></tr>`).join('');
   $('#pres').classList.remove('hide');
 }
-async function dlProd(k){const f=st.prod&&st.prod.files[k];if(f)await sf(f.name,f.buf,'#pmsg');}
+async function dlProd(k){const f=st.prod&&st.prod.files[k];if(f){await saveReport(f.name,f.buf,'prod',prodInfo());await sf(f.name,f.buf,'#pmsg');}}
 async function dlProdAll(){
   if(!st.prod)return;const F=st.prod.files;
-  try{needLib('JSZip','nén zip');const z=new JSZip();Object.values(F).forEach(f=>z.file(f.name,f.buf));const d=await z.generateAsync({type:'uint8array'});if(await sf('LSX_PN_PX_'+slug(st.co?st.co.name:'')+'.zip',d,'#pmsg'))return;}catch(e){}
-  for(const k of Object.keys(F))await sf(F[k].name,F[k].buf,'#pmsg');
+  try{needLib('JSZip','nén zip');const z=new JSZip();Object.values(F).forEach(f=>z.file(f.name,f.buf));const d=await z.generateAsync({type:'uint8array'}),fn='LSX_PN_PX_'+slug(st.co?st.co.name:'')+'.zip';await saveReport(fn,d,'prod',prodInfo());if(await sf(fn,d,'#pmsg'))return;}catch(e){}
+  for(const k of Object.keys(F)){await saveReport(F[k].name,F[k].buf,'prod',prodInfo());await sf(F[k].name,F[k].buf,'#pmsg');}
 }
 $('#pgo').onclick=runProd;$('#pdl-all').onclick=dlProdAll;
 document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>dlProd(b.dataset.pd));
@@ -1269,15 +1482,13 @@ document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>dlProd(b.dataset
       try{A.aclRef.onSnapshot(sn=>{const was=allowed();A.acl=sn.exists?sn.data():{users:{}};if(!allowed()){applyPerm();return;}if(!was)afterUnlock('');else{applyPerm();refresh();}},()=>{});}catch(e){}
     }catch(e){}
   };
-  renderCards();prodStatus();txInfo();
+  prodStatus();txInfo();
   await Promise.race([init(),new Promise(r=>setTimeout(r,12000))]);FB.ready=true;
   applyPerm();
   if(!allowed())return;
   if(A.mode==='cloud'){afterUnlock('');return;}
   $('#sync').textContent=S.shared?'Dữ liệu dùng chung: mọi người được chia sẻ link đều thấy và cập nhật cùng lúc.':S.coll?'Dữ liệu chỉ lưu trên trình duyệt này.':'';
-  const l=cos();
-  if(!l.length){if(can('co'))coForm(null,true);else note('Chưa có công ty nào được giao cho bạn. Hãy nhờ Admin cấp quyền công ty.',1);}
-  else{const cur=S.docs.cfg&&S.docs.cfg.cur;loadCompany(l.some(c=>c.id===cur)?cur:l[0].id);}
+  showPicker();if(!cos().length&&can('co'))coForm(null,false);
   if(!window.XLSX)note('Chưa tải được thư viện đọc Excel. Hãy kiểm tra kết nối Internet rồi tải lại trang (F5).',1);
   else if(!S.coll)note('Trình duyệt không cho lưu dữ liệu: dữ liệu chỉ tồn tại trong phiên hiện tại, tải lại trang sẽ mất.',1);
 })();

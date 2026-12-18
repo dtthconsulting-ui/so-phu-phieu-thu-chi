@@ -41,7 +41,12 @@ service cloud.firestore {
       allow update, delete: if can('co') && coOk(cid);
       match /docs/{id} {
         allow read: if coOk(cid);
-        allow write: if coOk(cid) && (can('up') || can('del') || can('co') || can('bank'));
+        allow write: if coOk(cid) && (can('up') || can('del') || can('co') || can('bank') || can('prod'));
+      }
+      // Nội dung file kết quả (mục Báo cáo): chỉ tải khi cần, không đồng bộ tự động.
+      match /files/{id} {
+        allow read: if coOk(cid);
+        allow write: if coOk(cid) && (can('up') || can('del') || can('bank') || can('prod'));
       }
     }
   }
