@@ -1,42 +1,60 @@
 rules_version = '2';
 // Quy tắc bảo mật cho ứng dụng Sổ phụ → Phiếu thu / chi tiền gửi.
-// Thay ADMIN_EMAIL bằng email đăng nhập của Admin (chữ thường). Có thể thêm nhiều email: ['a@x.com', 'b@y.com'].
+// Trước khi dán vào Firebase: thay ADMIN_EMAIL_1, ADMIN_EMAIL_2 bằng email Quản trị tổng (chữ thường).
 service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
-    function isAdmin() {
-      return signed() && request.auth.token.email != null
-        && request.auth.token.email.lower() in ['ADMIN_EMAIL'];
-    }
-    function aclPath() { return /databases/$(db)/documents/acl/$(request.auth.uid); }
-    function member() { return signed() && exists(aclPath()); }
-    function acl() { return get(aclPath()).data; }
-    function can(p) { return isAdmin() || (member() && acl().perm.get(p, false) == true); }
-    function allCos() { return member() && ('*' in acl().cos); }
-    function creator(cid) { return signed() && get(/databases/$(db)/documents/companies/$(cid)).data.by == request.auth.uid; }
-    function coOk(cid) { return isAdmin() || (member() && ('*' in acl().cos || cid in acl().cos || creator(cid))); }
+    function mail() { return request.auth.token.email.lower(); }
+    function verified() { return signed() && request.auth.token.email != null && request.auth.token.email_verified == true; }
 
+    // ----- Phân quyền chung DTTH: ai được vào, vai trò, thời hạn, khóa -----
+    function owner() { return verified() && mail() in ['ADMIN_EMAIL_1', 'ADMIN_EMAIL_2']; }
+    function axPath() { return /databases/$(db)/documents/dtth_access/$(mail()); }
+    function ax() { return get(axPath()).data; }
+    function listed() { return signed() && request.auth.token.email != null && exists(axPath()) && ax().locked == false; }
+    function inTime() { return ax().until == null || request.time < ax().until; }
+    // Quản trị của app chỉ dành cho nhân viên DTTH. Hết hạn thì còn xem, không sửa.
+    function boss() { return verified() && listed() && ax().role == 'admin' && ax().orgKind == 'internal'; }
+    function isAdmin() { return owner() || (boss() && inTime()); }
+    function seeAll() { return owner() || boss(); }
+
+    // ----- Phần riêng của app: tính năng và công ty được giao -----
+    function aclPath() { return /databases/$(db)/documents/acl/$(request.auth.uid); }
+    function acl() { return get(aclPath()).data; }
+    function member() { return listed() && exists(aclPath()) && acl().get('email', mail()).lower() == mail(); }
+    function can(p) { return isAdmin() || (member() && inTime() && ax().role in ['admin', 'editor'] && acl().perm.get(p, false) == true); }
+    function allCos() { return seeAll() || (member() && '*' in acl().cos && ax().orgKind == 'internal'); }
+    function coOk(cid) { return allCos() || (member() && (cid in acl().cos || get(/databases/$(db)/documents/companies/$(cid)).data.by == request.auth.uid)); }
+
+    match /dtth_access/{m} {
+      allow get: if owner() || (signed() && request.auth.token.email != null && m == mail());
+      allow list: if seeAll();
+      allow delete: if owner();
+      allow create, update: if owner() && m == m.lower()
+        && request.resource.data.role in ['admin', 'editor', 'viewer'] && request.resource.data.locked is bool
+        && (request.resource.data.until == null || request.resource.data.until is timestamp);
+    }
     // Chỉ Admin đọc được tài liệu này: ứng dụng dùng để biết ai là Admin.
     match /adminProbe/{d} { allow read: if isAdmin(); }
 
-    // Phân quyền: Admin quản lý; mỗi người chỉ đọc được quyền của chính mình.
+    // Tính năng và công ty của từng người: Admin quản lý; mỗi người chỉ đọc được của chính mình.
     match /acl/{uid} {
-      allow read: if isAdmin() || (signed() && request.auth.uid == uid);
+      allow read: if seeAll() || (signed() && request.auth.uid == uid);
       allow write: if isAdmin();
     }
-    // Người tự đăng ký chờ Admin cấp quyền.
+    // Người mới chờ Admin giao công ty. Phải xác minh email để không ai mượn email người khác.
     match /pending/{uid} {
       allow read, delete: if isAdmin();
-      allow create, update: if signed() && request.auth.uid == uid;
+      allow create, update: if verified() && request.auth.uid == uid && request.resource.data.email.lower() == mail();
     }
-    // Dữ liệu riêng của từng người (công ty đang chọn...).
+    // Lựa chọn riêng của từng người (công ty đang chọn...).
     match /users/{uid}/{rest=**} {
       allow read, write: if signed() && request.auth.uid == uid;
     }
     // Công ty và toàn bộ dữ liệu của công ty: chỉ người được giao công ty mới đọc / ghi.
     match /companies/{cid} {
-      allow get: if coOk(cid) || (signed() && resource.data.by == request.auth.uid);
-      allow list: if isAdmin() || allCos() || (signed() && resource.data.by == request.auth.uid);
+      allow get: if allCos() || (member() && (cid in acl().cos || resource.data.by == request.auth.uid));
+      allow list: if allCos() || (member() && resource.data.by == request.auth.uid);
       allow create: if can('co') && request.resource.data.by == request.auth.uid;
       allow update, delete: if can('co') && coOk(cid);
       match /docs/{id} {

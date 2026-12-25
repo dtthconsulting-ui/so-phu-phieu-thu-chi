@@ -276,6 +276,7 @@ window.JSZip||document.write('<script src="https://cdn.jsdelivr.net/npm/jszip@3.
 window.pdfjsLib||document.write('<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"><\/script>');
 </script>
 <script src="config.js"></script>
+<script src="quyen.js"></script>
 <script>
 if(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey){const v='10.12.2',b=window.FIREBASE_SDK_BASE||'https://www.gstatic.com/firebasejs/'+v+'/';['app','auth','firestore'].forEach(n=>document.write('<script src="'+b+'firebase-'+n+'-compat.js"><\/script>'));}
 </script>
@@ -680,7 +681,8 @@ const A={mode:'local',uid:null,admin:false,acl:{users:{}},user:null,aclRef:null,
 const myAcl=()=>A.acl&&A.acl.users&&A.acl.users[A.uid];
 const needPw=()=>!A.fb&&A.mode==='cloud'&&!A.admin&&!A.denied&&!!myAcl();
 const pwState=()=>{if(!needPw())return'ok';const r=myAcl().reset||0;if(!A.pw||r>(A.pw.at||0))return'set';return A.unlocked?'ok':'login';};
-const allowed=()=>A.mode==='local'||(A.mode==='cloud'&&!A.denied&&(A.admin||!!myAcl())&&pwState()==='ok');
+/* Bản web: A.ax là quyền và thời hạn từ app Phân quyền DTTH; A.all là quản trị đã hết hạn, chỉ xem */
+const allowed=()=>A.mode==='local'||(A.fb&&A.mode==='cloud'?A.admin||A.all||!!(A.ax&&A.ax.ok&&myAcl()):A.mode==='cloud'&&!A.denied&&(A.admin||!!myAcl())&&pwState()==='ok');
 /* --- mật khẩu của người dùng: lưu dạng băm PBKDF2 trong vùng riêng của chính người đó --- */
 const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function pwHash(pw,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);return hx(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:150000},k,256));}
@@ -711,13 +713,13 @@ function afterUnlock(msg){
   if(!st.co)showPicker();
   if(msg)note(msg);
 }
-const can=p=>A.mode==='local'||(allowed()&&(A.admin||!!(myAcl().perm&&myAcl().perm[p])));
-const canCo=c=>{if(A.mode==='local'||A.admin)return true;const u=myAcl();if(!u||A.denied)return false;const l=u.cos||[];return l.includes('*')||l.includes(c.id)||c.by===A.uid;};
+const can=p=>A.mode==='local'||(allowed()&&(A.admin||!A.all&&(!A.fb||A.ax.canWrite)&&!!(myAcl().perm&&myAcl().perm[p])));
+const canCo=c=>{if(A.mode==='local'||A.admin||A.all)return true;const u=myAcl();if(!u||A.denied)return false;const l=u.cos||[];return l.includes('*')&&(!A.fb||A.ax.orgKind==='internal')||l.includes(c.id)||c.by===A.uid;};
 function renderAuth(){
   const el={set innerHTML(h){$('#auth').innerHTML=h;$('#pk-auth').innerHTML=h;}};
   if(A.mode==='local'){el.innerHTML='';return;}
   if(A.mode==='anon'){el.innerHTML=A.fb?'':'<a class="btnl" href="https://claude.ai/login" target="_blank" rel="noopener">Đăng nhập</a>';return;}
-  if(A.fb){el.innerHTML=`<span class="who"><b>${esc(A.name||A.email)}</b>· ${A.admin?'Admin':myAcl()?'Người dùng':'Chưa được cấp quyền'}</span>${A.admin?'<button class="sec" data-act="um">Quản lý người dùng</button>':''}<button class="sec" data-act="pw-change">Đổi mật khẩu</button><button class="sec" data-act="fb-out">Đăng xuất</button>`;return;}
+  if(A.fb){el.innerHTML=`<span class="who"><b>${esc(A.name||A.email)}</b>· ${A.admin?'Admin':A.all?'Quản trị, chỉ xem':allowed()?(A.ax.canWrite?'Người dùng':'Chỉ xem'):'Chưa được cấp quyền'}</span>${A.admin?'<button class="sec" data-act="um">Quản lý người dùng</button>':''}${A.hasPw?'<button class="sec" data-act="pw-change">Đổi mật khẩu</button>':''}<button class="sec" data-act="fb-out">Đăng xuất</button>`;return;}
   const role=A.admin?'Admin':myAcl()?'Người dùng':'Chưa được cấp quyền',ps=pwState();
   el.innerHTML=`<span class="who"><b>${esc(A.name||'Bạn')}</b>· ${role}</span>${A.admin?'<button class="sec" data-act="um">Quản lý người dùng</button>':needPw()?(ps==='ok'?'<button class="sec" data-act="pw-change">Đổi mật khẩu</button><button class="sec" data-act="pw-out">Đăng xuất</button>':'<button class="sec" data-act="pw-focus">Đăng nhập</button>'):''}`;
 }
@@ -725,7 +727,7 @@ function applyPerm(){
   const ok=allowed();
   const g=$('#gate'),gi=$('#gate-in');g.classList.toggle('hide',ok);if(ok)gi.innerHTML='';
   if(!ok){$('#app').classList.add('hide');$('#picker').classList.add('hide');}
-  if(!ok)gi.innerHTML=A.fb&&A.mode==='anon'?fbLoginHtml():A.fb?'<h2>Chưa được cấp quyền</h2><p class="sub">Bạn đã đăng nhập bằng <b>'+esc(A.email)+'</b> nhưng Admin chưa cấp quyền. Yêu cầu của bạn đã được gửi tới Admin; trang sẽ tự mở khi được cấp quyền.</p><button class="sec" data-act="fb-out">Đăng xuất</button>':A.mode==='anon'?'<h2>Đăng nhập để sử dụng</h2><p class="sub">Ứng dụng chứa dữ liệu kế toán của khách hàng nên cần đăng nhập bằng tài khoản claude.ai đã được Admin cấp quyền.</p><a class="btnl" href="https://claude.ai/login" target="_blank" rel="noopener">Đăng nhập</a>'
+  if(!ok)gi.innerHTML=A.fb&&A.mode==='anon'?fbLoginHtml():A.fb?(!A.ax||!A.ax.ok?'<h2>Chưa vào được ứng dụng</h2><p class="sub"><b>'+esc(A.email)+'</b>: '+esc(A.ax?A.ax.message:'chưa kiểm tra được quyền, hãy tải lại trang.')+' Quyền được cấp ở app Phân quyền DTTH; trang sẽ tự mở khi được cấp.</p>':!A.ver?'<h2>Xác minh email</h2><p class="sub">Hãy mở thư gửi tới <b>'+esc(A.email)+'</b>, bấm link xác minh rồi bấm <b>Tôi đã xác minh</b>. Cách nhanh hơn: đăng xuất và đăng nhập bằng tài khoản Google.</p><div class="row"><button data-act="fb-ver">Gửi thư xác minh</button><button class="sec" data-act="fb-ver2">Tôi đã xác minh</button></div><p class="msg" id="fb-msg"></p>':'<h2>Chờ giao công ty</h2><p class="sub"><b>'+esc(A.email)+'</b> đã được cấp quyền vào ứng dụng nhưng Admin chưa chọn công ty và tính năng. Yêu cầu đã được gửi tới Admin; trang sẽ tự mở khi có.</p>')+'<button class="sec" data-act="fb-out">Đăng xuất</button>':A.mode==='anon'?'<h2>Đăng nhập để sử dụng</h2><p class="sub">Ứng dụng chứa dữ liệu kế toán của khách hàng nên cần đăng nhập bằng tài khoản claude.ai đã được Admin cấp quyền.</p><a class="btnl" href="https://claude.ai/login" target="_blank" rel="noopener">Đăng nhập</a>'
     :needPw()&&pwState()==='set'?'<h2>Đặt mật khẩu</h2><p class="sub">'+(A.pw?'Admin đã đặt lại mật khẩu của bạn. ':'Lần đầu sử dụng: ')+'hãy tự đặt mật khẩu cho tài khoản <b>'+esc(A.name||'của bạn')+'</b>. Mỗi lần mở ứng dụng bạn sẽ đăng nhập bằng mật khẩu này.</p>'+pwForm('set')
     :needPw()&&pwState()==='login'?'<h2>Đăng nhập</h2><p class="sub">Nhập mật khẩu của tài khoản <b>'+esc(A.name||'của bạn')+'</b>. Quên mật khẩu: nhờ Admin bấm <i>Đặt lại mật khẩu</i> cho bạn.</p>'+pwForm('login')
     :A.denied?'<h2>Chưa được mời vào ứng dụng</h2><p class="sub">Tài khoản của bạn chưa được chủ ứng dụng mời với quyền chỉnh sửa nên không đọc được dữ liệu. Hãy nhờ Admin mời bạn ở nút Share của ứng dụng, sau đó tải lại trang.</p>'
@@ -742,8 +744,10 @@ function applyPerm(){
   renderSaved();renderAuth();
 }
 /* --- Quản lý người dùng (Admin) --- */
-let UM=null,umT=null,UM0=[],UMP={};
+let UM=null,umT=null,UM0=[],UMP={},UMX={};
+const umTag=e=>{if(!A.fb)return'';const x=UMX[String(e||'').toLowerCase()],t=!x?'Chưa có quyền ở app Phân quyền':{locked:'Đang khóa',expired:'Hết hạn, chỉ xem'}[x.state]||{admin:'Quản trị',editor:'Nhập liệu',viewer:'Chỉ xem'}[x.role]||'';return` <small class="msg${!x||x.state==='locked'||x.state==='expired'?' er':''}">${esc(t)}</small>`;};
 async function umOpen(){UM=JSON.parse(JSON.stringify((A.acl&&A.acl.users)||{}));UM0=Object.keys(UM);UMP={};
+  UMX={};if(A.fb)try{(await FB.db.collection('dtth_access').get()).forEach(d=>{UMX[d.id]=DTTH.evaluate(d.data());});}catch(e){}
   if(A.fb)try{(await FB.db.collection('pending').get()).forEach(d=>{if(d.id===A.uid||UM[d.id])d.ref.delete().catch(()=>{});else UMP[d.id]=d.data();});}catch(e){}
   await umRender();}
 async function umRender(){
@@ -751,12 +755,12 @@ async function umRender(){
   try{if(ids.length)ps=await A.user.profiles(ids)||{};}catch(e){}
   const all=Object.keys(S.docs).filter(k=>k.startsWith('co_')).map(k=>S.docs[k]).sort((a,b)=>a.at-b.at);
   const row=id=>{const u=UM[id],q=esc(id),nm=(ps[id]&&ps[id].name)||u.name||u.email||'Người dùng '+id.slice(0,6),cs=u.cos||[];
-    return `<div class="um"><div class="umh"><b>${esc(nm)}${u.email?` <small class="msg">${esc(u.email)}</small>`:''}</b><button class="sec sm" data-act="um-full" data-id="${q}">Toàn quyền</button><button class="sec sm" data-act="um-reset" data-id="${q}">${u._r?'Sẽ đặt lại khi lưu':'Đặt lại mật khẩu'}</button><button class="sec sm" data-act="um-rm" data-id="${q}">Xóa người dùng</button></div>
+    return `<div class="um"><div class="umh"><b>${esc(nm)}${u.email?` <small class="msg">${esc(u.email)}</small>`:''}${umTag(u.email)}</b><button class="sec sm" data-act="um-full" data-id="${q}">Toàn quyền</button><button class="sec sm" data-act="um-reset" data-id="${q}">${u._r?'Sẽ đặt lại khi lưu':'Đặt lại mật khẩu'}</button><button class="sec sm" data-act="um-rm" data-id="${q}">Xóa người dùng</button></div>
 <div class="ck"><small>Tính năng được dùng:</small>${PERMS.map(([k,l])=>`<label><input type="checkbox" data-um="${q}" data-p="${k}"${u.perm&&u.perm[k]?' checked':''}> ${l}</label>`).join('')}</div>
 <div class="ck"><small>Công ty được làm:</small><label><input type="checkbox" data-um="${q}" data-c="*"${cs.includes('*')?' checked':''}> Tất cả công ty</label>${all.map(c=>`<label><input type="checkbox" data-um="${q}" data-c="${esc(c.id)}"${cs.includes(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}</div></div>`;};
-  modal(`<h2>Quản lý người dùng</h2><p class="msg">${A.fb?'Nhập họ tên và email rồi bấm <b>Tạo tài khoản</b>: hệ thống gửi email để người đó tự đặt mật khẩu. Sau đó tích quyền, chọn công ty và bấm <b>Lưu phân quyền</b>. Admin luôn có toàn quyền.':'Người dùng đăng nhập bằng tài khoản claude.ai.'} Bước 1: mời họ ở nút <b>Share</b> của ứng dụng với quyền chỉnh sửa. Bước 2: tìm tên ở đây, tích quyền và công ty, rồi bấm <b>Lưu phân quyền</b>. Admin (chủ ứng dụng) luôn có toàn quyền.'}</p>
+  modal(`<h2>Quản lý người dùng</h2><p class="msg">${A.fb?'Ai được vào, thời hạn và khóa: làm ở <a href="https://phanquyen-dtth.web.app/#nguoi-dung" target="_blank" rel="noopener">app Phân quyền DTTH</a>. Tại đây chọn tính năng và công ty cho từng người. Người dùng tài khoản Google chỉ cần đăng nhập một lần là hiện ở mục Chờ giao công ty. Người dùng mật khẩu thì nhập họ tên, email và bấm <b>Tạo tài khoản</b>.':'Người dùng đăng nhập bằng tài khoản claude.ai.'} Bước 1: mời họ ở nút <b>Share</b> của ứng dụng với quyền chỉnh sửa. Bước 2: tìm tên ở đây, tích quyền và công ty, rồi bấm <b>Lưu phân quyền</b>. Admin (chủ ứng dụng) luôn có toàn quyền.'}</p>
 ${A.fb?`<div class="row"><label style="flex:1">Họ tên<input id="um-n" autocomplete="off"></label><label style="flex:1">Email<input id="um-e" type="email" autocomplete="off"></label><button data-act="um-create">Tạo tài khoản</button></div>
-${Object.keys(UMP).length?`<h3 style="font-size:14px;margin:14px 0 6px">Chờ cấp quyền</h3>${Object.keys(UMP).map(k=>`<div class="umh"><b>${esc(UMP[k].name||'')} <small class="msg">${esc(UMP[k].email||'')}</small></b><button class="sm" data-act="um-pend" data-id="${esc(k)}">Cấp quyền</button><button class="sec sm" data-act="um-skip" data-id="${esc(k)}">Bỏ qua</button></div>`).join('')}`:''}`
+${Object.keys(UMP).length?`<h3 style="font-size:14px;margin:14px 0 6px">Chờ giao công ty</h3>${Object.keys(UMP).map(k=>`<div class="umh"><b>${esc(UMP[k].name||'')} <small class="msg">${esc(UMP[k].email||'')}</small></b><button class="sm" data-act="um-pend" data-id="${esc(k)}">Giao công ty</button><button class="sec sm" data-act="um-skip" data-id="${esc(k)}">Bỏ qua</button></div>`).join('')}`:''}`
 :`<div class="row"><label style="flex:1">Thêm người dùng<input id="um-q" placeholder="Gõ tên hoặc email" autocomplete="off"></label></div><div id="um-hits" class="list"></div>`}
 ${ids.length?ids.map(row).join(''):'<p class="msg">Chưa có người dùng nào ngoài Admin.</p>'}
 <p class="msg er" id="um-er"></p><div class="row"><button data-act="um-save">Lưu phân quyền</button><button class="sec" data-act="close">Đóng</button></div>`);
@@ -794,8 +798,8 @@ function fbStart(){
   const C=FB.db.collection('companies'),u=myAcl()||{},cos=u.cos||[],err=e=>console.warn('companies',e.code),waits=[];
   const put=(k,m)=>{FB.src[k]=m;FB.comp=Object.assign({},...Object.values(FB.src));Object.keys(FB.comp).forEach(fbWatch);fbRebuild();};
   const q=(k,ref)=>waits.push(new Promise(r=>{FB.unsub.push(ref.onSnapshot(sn=>{const m={};if(sn.docs)sn.forEach(d=>{m[d.id]=d.data();});else if(sn.exists)m[sn.id]=sn.data();put(k,m);r();},e=>{err(e);r();}));}));
-  if(A.admin||cos.includes('*'))q('all',C);
-  else{cos.forEach(cid=>q('c_'+cid,C.doc(cid)));q('by',C.where('by','==',A.uid));}
+  if(A.admin||A.all||cos.includes('*')&&A.ax.orgKind==='internal')q('all',C);
+  else{cos.filter(c=>c!=='*').forEach(cid=>q('c_'+cid,C.doc(cid)));q('by',C.where('by','==',A.uid));}
   return Promise.race([Promise.all(waits),new Promise(r=>setTimeout(r,8000))]);
 }
 const fbErr=e=>{const c=(e&&e.code)||'';return{'auth/invalid-credential':'Email hoặc mật khẩu không đúng.','auth/wrong-password':'Email hoặc mật khẩu không đúng.','auth/user-not-found':'Email hoặc mật khẩu không đúng.','auth/invalid-login-credentials':'Email hoặc mật khẩu không đúng.','auth/invalid-email':'Email không hợp lệ.','auth/email-already-in-use':'Email này đã có tài khoản.','auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự.','auth/too-many-requests':'Thử sai quá nhiều lần, hãy đợi ít phút rồi thử lại.','auth/popup-blocked':'Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi bấm lại.','auth/network-request-failed':'Không kết nối được máy chủ, hãy kiểm tra Internet.','permission-denied':'Bạn không có quyền thực hiện thao tác này.'}[c]||((e&&e.message)||String(e));};
@@ -808,19 +812,35 @@ async function fbAct(a){
     else if(a==='fb-reg'){$('#fb-nl').classList.remove('hide');$('#fb-go').textContent='Tạo tài khoản';$('#fb-rg').classList.add('hide');$('#fb-p').setAttribute('autocomplete','new-password');say('Nhập họ tên, email và mật khẩu (ít nhất 6 ký tự). Sau khi tạo, Admin cần cấp quyền thì bạn mới dùng được.');}
     else if(a==='fb-forgot'){if(!e)return say('Hãy nhập email trước.',1);await FB.auth.sendPasswordResetEmail(e.trim());say('Đã gửi email đặt lại mật khẩu tới '+e.trim()+'. Hãy kiểm tra hộp thư (cả mục Spam).');}
     else if(a==='fb-google'){const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});say('Đang mở cửa sổ đăng nhập Google…');try{await FB.auth.signInWithPopup(g);}catch(x){if(/popup-closed|cancelled-popup/.test(x.code||''))return say('');throw x;}}
+    else if(a==='fb-ver'){await FB.auth.currentUser.sendEmailVerification();say('Đã gửi thư xác minh. Hãy kiểm tra hộp thư (cả mục Spam).');}
+    else if(a==='fb-ver2'){const u=FB.auth.currentUser;await u.reload();await u.getIdToken(true);location.reload();}
     else if(a==='fb-out'){await FB.auth.signOut();}
   }catch(err){say(fbErr(err),1);}
 }
+/* Quyền và thời hạn từ app Phân quyền DTTH: đổi quyền, bị khóa hoặc tới hạn thì tải lại trang */
+function fbAccess(){return new Promise(done=>{
+  let d=null,first=true;
+  const run=()=>{clearTimeout(FB.axT);const s=DTTH.evaluate(d),o=A.ax;
+    if(!first&&(s.ok!==o.ok||s.canWrite!==o.canWrite||s.role!==o.role||s.orgKind!==o.orgKind)){location.reload();return;}
+    A.ax=s;A.all=!!(s.ok&&s.role==='admin'&&s.orgKind==='internal'&&A.ver);DTTH.banner(s.ok?s:{});
+    if(s.until&&s.until>Date.now())FB.axT=setTimeout(run,Math.min(s.until-Date.now()+500,36e5));
+    if(first){first=false;done();}};
+  FB.axUnsub=FB.db.collection('dtth_access').doc((A.email||'').toLowerCase()).onSnapshot(x=>{d=x.exists?x.data():null;run();},e=>{console.warn('access',e.code);if(first){first=false;done();}});
+  setTimeout(()=>{if(first){first=false;done();}},8000);
+});}
 async function fbAuthChanged(u){
   if(FB.aclUnsub){try{FB.aclUnsub();}catch(e){}FB.aclUnsub=null;}
-  fbStop();S.docs={};st.co=null;A.acl={users:{}};A.admin=false;
+  if(FB.axUnsub){try{FB.axUnsub();}catch(e){}FB.axUnsub=null;}clearTimeout(FB.axT);DTTH.banner({});
+  fbStop();S.docs={};st.co=null;A.acl={users:{}};A.admin=false;A.all=false;A.ax=null;
   if(!u){A.mode='anon';A.uid=null;S.coll=null;S.me=null;if(FB.ready){meta();applyPerm();}return;}
   A.mode='cloud';A.uid=u.uid;A.email=u.email||'';A.name=u.displayName||A.name||u.email||'';
+  A.ver=!!u.emailVerified;A.hasPw=(u.providerData||[]).some(p=>p&&p.providerId==='password');
   try{await FB.db.collection('adminProbe').doc('x').get();A.admin=true;}catch(e){A.admin=false;}
+  if(!A.admin)await fbAccess();
   S.me=FB.db.collection('users').doc(u.uid).collection('priv');S.coll=fbWs;S.shared=true;
   try{const c=await S.me.doc('cfg').get();if(c.exists)S.docs.cfg=c.data();}catch(e){}
   const first=new Promise(r=>{
-    const onAcl=async users=>{const was=allowed();A.acl={users};if(!A.admin&&!users[A.uid])try{await FB.db.collection('pending').doc(A.uid).set({email:A.email,name:A.name,at:Date.now()});}catch(e){}
+    const onAcl=async users=>{const was=allowed();A.acl={users};if(!A.admin&&!A.all&&!users[A.uid]&&A.ver&&A.ax&&A.ax.ok)try{await FB.db.collection('pending').doc(A.uid).set({email:A.email,name:A.name,at:Date.now()});}catch(e){}
       await fbStart();r();if(FB.ready){if(allowed()){if(!was)afterUnlock('');else{applyPerm();refresh();}}else{st.co=null;meta();applyPerm();}}};
     const err=e=>{console.warn('acl',e.code);onAcl({});};
     FB.aclUnsub=A.admin?FB.db.collection('acl').onSnapshot(sn=>{const m={};sn.forEach(d=>{m[d.id]=d.data();});onAcl(m);},err)
@@ -848,7 +868,7 @@ async function fbCreateUser(){
     try{await FB.auth.sendPasswordResetEmail(e);}catch(x){}
     UM[uid]={email:e,name:n,perm:{up:true,bank:true,prod:true},cos:['*'],at:Date.now()};
     await umRender();$('#um-er').className='msg';$('#um-er').textContent='Đã tạo tài khoản cho '+n+' và gửi email để người đó tự đặt mật khẩu. Hãy chỉnh quyền rồi bấm Lưu phân quyền.';
-  }catch(x){er.textContent=x&&x.code==='auth/email-already-in-use'?'Email này đã có tài khoản. Hãy nhờ người đó đăng nhập một lần; họ sẽ hiện trong mục "Chờ cấp quyền" để bạn cấp quyền.':fbErr(x);}
+  }catch(x){er.textContent=x&&x.code==='auth/email-already-in-use'?'Email này đã có tài khoản. Hãy nhờ người đó đăng nhập một lần; họ sẽ hiện trong mục "Chờ giao công ty".':fbErr(x);}
 }
 const slug=s=>norm(s).toLowerCase().replace(/ /g,'_').slice(0,30)||'cong_ty';
 const fdt=t=>new Date(t).toLocaleDateString('vi-VN');

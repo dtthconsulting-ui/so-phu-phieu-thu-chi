@@ -1,0 +1,18 @@
+name: Kiểm thử quy tắc
+on:
+  push: { branches: [kiem-thu, main] }
+permissions: { contents: read }
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          echo '{"private":true}' > package.json; npm i --no-audit --no-fund @firebase/rules-unit-testing@6 firebase@13 firebase-tools@15
+          echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8080},"ui":{"enabled":false},"singleProjectMode":true}}' > firebase.json
+          if [ -f tests/buoc-1.rules ]; then BUOC=1 RULES=tests/buoc-1.rules npx firebase emulators:exec --only firestore --project demo-sophu "node --test tests/rules.test.mjs"; fi
+          RULES=firestore.rules npx firebase emulators:exec --only firestore --project demo-sophu "node --test tests/rules.test.mjs"
