@@ -717,7 +717,7 @@ function renderAuth(){
   const el={set innerHTML(h){$('#auth').innerHTML=h;$('#pk-auth').innerHTML=h;}};
   if(A.mode==='local'){el.innerHTML='';return;}
   if(A.mode==='anon'){el.innerHTML=A.fb?'':'<a class="btnl" href="https://claude.ai/login" target="_blank" rel="noopener">Đăng nhập</a>';return;}
-  if(A.fb){el.innerHTML=`<span class="who"><b>${esc(A.name||A.email)}</b>· ${A.admin?'Admin':myAcl()?'Người dùng':'Chưa được cấp quyền'}</span>${A.admin?'<button class="sec" data-act="um">Quản lý người dùng</button>':''}<button class="sec" data-act="pw-change">Đổi mật khẩu</button><button class="sec" data-act="fb-out">Đăng xuất</button>`;return;}
+  if(A.fb){el.innerHTML=`<span class="who"><b>${esc(A.name||A.email)}</b>· ${A.admin?'Admin':myAcl()?'Người dùng':'Chưa được cấp quyền'}</span>${A.admin?'<button class="sec" data-act="um">Quản lý người dùng</button>':''}${A.ver?'':'<button class="sec" data-act="fb-ver">Xác minh email</button>'}<button class="sec" data-act="pw-change">Đổi mật khẩu</button><button class="sec" data-act="fb-out">Đăng xuất</button>`;return;}
   const role=A.admin?'Admin':myAcl()?'Người dùng':'Chưa được cấp quyền',ps=pwState();
   el.innerHTML=`<span class="who"><b>${esc(A.name||'Bạn')}</b>· ${role}</span>${A.admin?'<button class="sec" data-act="um">Quản lý người dùng</button>':needPw()?(ps==='ok'?'<button class="sec" data-act="pw-change">Đổi mật khẩu</button><button class="sec" data-act="pw-out">Đăng xuất</button>':'<button class="sec" data-act="pw-focus">Đăng nhập</button>'):''}`;
 }
@@ -808,14 +808,15 @@ async function fbAct(a){
     else if(a==='fb-reg'){$('#fb-nl').classList.remove('hide');$('#fb-go').textContent='Tạo tài khoản';$('#fb-rg').classList.add('hide');$('#fb-p').setAttribute('autocomplete','new-password');say('Nhập họ tên, email và mật khẩu (ít nhất 6 ký tự). Sau khi tạo, Admin cần cấp quyền thì bạn mới dùng được.');}
     else if(a==='fb-forgot'){if(!e)return say('Hãy nhập email trước.',1);await FB.auth.sendPasswordResetEmail(e.trim());say('Đã gửi email đặt lại mật khẩu tới '+e.trim()+'. Hãy kiểm tra hộp thư (cả mục Spam).');}
     else if(a==='fb-google'){const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});say('Đang mở cửa sổ đăng nhập Google…');try{await FB.auth.signInWithPopup(g);}catch(x){if(/popup-closed|cancelled-popup/.test(x.code||''))return say('');throw x;}}
+    else if(a==='fb-ver'){const u=FB.auth.currentUser;await u.reload();if(FB.auth.currentUser.emailVerified){A.ver=true;renderAuth();return alert('Email đã được xác minh.');}await u.sendEmailVerification();alert('Đã gửi thư xác minh tới '+A.email+'. Mở thư (cả mục Spam), bấm link trong thư, rồi bấm lại nút Xác minh email để kiểm tra.');}
     else if(a==='fb-out'){await FB.auth.signOut();}
-  }catch(err){say(fbErr(err),1);}
+  }catch(err){if(m)say(fbErr(err),1);else alert(fbErr(err));}
 }
 async function fbAuthChanged(u){
   if(FB.aclUnsub){try{FB.aclUnsub();}catch(e){}FB.aclUnsub=null;}
   fbStop();S.docs={};st.co=null;A.acl={users:{}};A.admin=false;
   if(!u){A.mode='anon';A.uid=null;S.coll=null;S.me=null;if(FB.ready){meta();applyPerm();}return;}
-  A.mode='cloud';A.uid=u.uid;A.email=u.email||'';A.name=u.displayName||A.name||u.email||'';
+  A.mode='cloud';A.uid=u.uid;A.email=u.email||'';A.ver=!!u.emailVerified;A.name=u.displayName||A.name||u.email||'';
   try{await FB.db.collection('adminProbe').doc('x').get();A.admin=true;}catch(e){A.admin=false;}
   S.me=FB.db.collection('users').doc(u.uid).collection('priv');S.coll=fbWs;S.shared=true;
   try{const c=await S.me.doc('cfg').get();if(c.exists)S.docs.cfg=c.data();}catch(e){}
