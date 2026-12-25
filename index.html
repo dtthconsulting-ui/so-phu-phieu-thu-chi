@@ -808,7 +808,7 @@ async function fbAct(a){
     else if(a==='fb-reg'){$('#fb-nl').classList.remove('hide');$('#fb-go').textContent='Tạo tài khoản';$('#fb-rg').classList.add('hide');$('#fb-p').setAttribute('autocomplete','new-password');say('Nhập họ tên, email và mật khẩu (ít nhất 6 ký tự). Sau khi tạo, Admin cần cấp quyền thì bạn mới dùng được.');}
     else if(a==='fb-forgot'){if(!e)return say('Hãy nhập email trước.',1);await FB.auth.sendPasswordResetEmail(e.trim());say('Đã gửi email đặt lại mật khẩu tới '+e.trim()+'. Hãy kiểm tra hộp thư (cả mục Spam).');}
     else if(a==='fb-google'){const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});say('Đang mở cửa sổ đăng nhập Google…');try{await FB.auth.signInWithPopup(g);}catch(x){if(/popup-closed|cancelled-popup/.test(x.code||''))return say('');throw x;}}
-    else if(a==='fb-ver'){const u=FB.auth.currentUser;await u.reload();if(FB.auth.currentUser.emailVerified){A.ver=true;renderAuth();return alert('Email đã được xác minh.');}await u.sendEmailVerification();alert('Đã gửi thư xác minh tới '+A.email+'. Mở thư (cả mục Spam), bấm link trong thư, rồi bấm lại nút Xác minh email để kiểm tra.');}
+    else if(a==='fb-ver'){const u=FB.auth.currentUser;await u.reload();if(FB.auth.currentUser.emailVerified){await FB.auth.currentUser.getIdToken(true);A.ver=true;renderAuth();return alert('Email đã được xác minh.');}await u.sendEmailVerification();alert('Đã gửi thư xác minh tới '+A.email+'. Mở thư (cả mục Spam), bấm link trong thư, rồi bấm lại nút Xác minh email để kiểm tra.');}
     else if(a==='fb-out'){await FB.auth.signOut();}
   }catch(err){if(m)say(fbErr(err),1);else alert(fbErr(err));}
 }
@@ -817,6 +817,7 @@ async function fbAuthChanged(u){
   fbStop();S.docs={};st.co=null;A.acl={users:{}};A.admin=false;
   if(!u){A.mode='anon';A.uid=null;S.coll=null;S.me=null;if(FB.ready){meta();applyPerm();}return;}
   A.mode='cloud';A.uid=u.uid;A.email=u.email||'';A.ver=!!u.emailVerified;A.name=u.displayName||A.name||u.email||'';
+  if(A.ver)try{if(!(await u.getIdTokenResult()).claims.email_verified)await u.getIdToken(true);}catch(e){}
   try{await FB.db.collection('adminProbe').doc('x').get();A.admin=true;}catch(e){A.admin=false;}
   S.me=FB.db.collection('users').doc(u.uid).collection('priv');S.coll=fbWs;S.shared=true;
   try{const c=await S.me.doc('cfg').get();if(c.exists)S.docs.cfg=c.data();}catch(e){}
