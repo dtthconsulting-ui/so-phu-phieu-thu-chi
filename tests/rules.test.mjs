@@ -25,3 +25,15 @@ test('Bước 2: thời hạn, khóa, khách', { skip: B1 }, async () => {
   await doc1('qt', 'a', ok); await ghi('qt', 'a', ok); await ok(ds('qt')); await ok(setDoc(doc(as('qt'), 'acl/u-chuagiao'), { email: 'chuagiao@d.vn', perm: P, cos: ['a'] })); await no(setDoc(doc(as('qt'), 'dtth_access/qt@d.vn'), { role: 'admin', until: null, locked: false })); await doc1('chuagiao', 'a', ok);
   await doc1('qthet', 'a', ok); await ghi('qthet', 'a', no); await no(setDoc(doc(as('qthet'), 'acl/u-nv'), { cos: [] })); await no(getDoc(doc(as('qt', false), 'adminProbe/x')));
   await no(getDoc(doc(as('tong2', false), 'adminProbe/x'))); const p = (u, v, e) => setDoc(doc(as(u, v), 'pending', 'u-' + u), { email: e || u + '@d.vn' }); await ok(p('la', true)); await no(p('la2', false)); await no(p('la', true, 'tong1@d.vn')); });
+test('Người dùng tự thêm công ty khách hàng: chỉ mình và Quản trị thấy', { skip: B1 }, async () => {
+  const m = as('mot'), c = doc(m, 'companies/cm');
+  await no(setDoc(doc(m, 'companies/cg'), { by: 'u-nv' }));
+  await ok(setDoc(c, { id: 'cm', name: 'KH cua mot', by: 'u-mot' })); await ok(getDoc(c));
+  await ok(getDocs(query(collection(m, 'companies'), where('by', '==', 'u-mot'))));
+  await ok(setDoc(doc(m, 'companies/cm/docs/co_x'), { v: 1 })); await ok(setDoc(doc(m, 'companies/cm/files/1'), { v: 1 })); await ok(deleteDoc(doc(m, 'companies/cm/docs/co_x')));
+  await ok(setDoc(c, { id: 'cm', name: 'KH cua mot 2', by: 'u-mot' })); await no(setDoc(c, { id: 'cm', by: 'u-nv' }));
+  for (const u of ['chuagiao', 'khach', 'xem']) { const d = as(u); if (u !== 'xem') await doc1(u, 'cm', no); await ghi(u, 'cm', no); await no(setDoc(doc(d, 'companies/cm'), { by: 'u-mot', name: 'x' })); await no(deleteDoc(doc(d, 'companies/cm'))); }
+  await doc1('tong1', 'cm', ok); await doc1('qt', 'cm', ok); await doc1('nv', 'cm', ok);
+  await no(setDoc(doc(as('xem'), 'companies/cx'), { by: 'u-xem' })); await no(setDoc(doc(as('het'), 'companies/ch'), { by: 'u-het' }));
+  await ok(deleteDoc(c));
+});

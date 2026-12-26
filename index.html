@@ -713,7 +713,10 @@ function afterUnlock(msg){
   if(!st.co)showPicker();
   if(msg)note(msg);
 }
-const can=p=>A.mode==='local'||(allowed()&&(A.admin||!A.all&&(!A.fb||A.ax.canWrite)&&!!(myAcl().perm&&myAcl().perm[p])));
+/* người dùng (vai trò Nhập liệu trở lên, còn hạn) tự thêm được công ty khách hàng; với công ty do mình thêm thì có đủ quyền xử lý */
+const canAdd=()=>A.mode==='local'||A.admin||(allowed()&&!A.all&&!!myAcl()&&(!A.fb||!!(A.ax&&A.ax.canWrite&&['admin','editor'].includes(A.ax.role))));
+const ownCo=c=>!!(c&&A.uid&&c.by===A.uid&&canAdd());
+const can=p=>A.mode==='local'||(allowed()&&(A.admin||!A.all&&(!A.fb||A.ax.canWrite)&&!!(myAcl().perm&&myAcl().perm[p])))||ownCo(st.co);
 const canCo=c=>{if(A.mode==='local'||A.admin||A.all)return true;const u=myAcl();if(!u||A.denied)return false;const l=u.cos||[];return l.includes('*')&&(!A.fb||A.ax.orgKind==='internal')||l.includes(c.id)||c.by===A.uid;};
 function renderAuth(){
   const el={set innerHTML(h){$('#auth').innerHTML=h;$('#pk-auth').innerHTML=h;}};
@@ -733,7 +736,7 @@ function applyPerm(){
     :A.denied?'<h2>Chưa được mời vào ứng dụng</h2><p class="sub">Tài khoản của bạn chưa được chủ ứng dụng mời với quyền chỉnh sửa nên không đọc được dữ liệu. Hãy nhờ Admin mời bạn ở nút Share của ứng dụng, sau đó tải lại trang.</p>'
     :'<h2>Chưa được cấp quyền</h2><p class="sub">Bạn đã đăng nhập nhưng Admin chưa cấp quyền cho tài khoản này. Hãy nhờ Admin thêm bạn trong mục <b>Quản lý người dùng</b>; trang sẽ tự mở khi được cấp quyền.</p>';
   if(!ok){renderAuth();const f=$('#gate #pw1')||$('#gate #fb-e');if(f)setTimeout(()=>f.focus(),0);return;}
-  $('#pk-add').classList.toggle('hide',!can('co'));$('#b-edit').classList.toggle('hide',!can('co'));
+  $('#pk-add').classList.toggle('hide',!canAdd());$('#b-edit').classList.toggle('hide',!can('co'));
   document.querySelectorAll('[data-v=bank],[data-need=bank]').forEach(b=>b.classList.toggle('hide',!can('bank')));
   document.querySelectorAll('[data-v=prod],[data-need=prod]').forEach(b=>b.classList.toggle('hide',!can('prod')));
   document.querySelectorAll('input[data-w]').forEach(i=>{i.disabled=!can('up');});
@@ -757,7 +760,7 @@ async function umRender(){
   const row=id=>{const u=UM[id],q=esc(id),nm=(ps[id]&&ps[id].name)||u.name||u.email||'Người dùng '+id.slice(0,6),cs=u.cos||[];
     return `<div class="um"><div class="umh"><b>${esc(nm)}${u.email?` <small class="msg">${esc(u.email)}</small>`:''}${umTag(u.email)}</b><button class="sec sm" data-act="um-full" data-id="${q}">Toàn quyền</button><button class="sec sm" data-act="um-reset" data-id="${q}">${u._r?'Sẽ đặt lại khi lưu':'Đặt lại mật khẩu'}</button><button class="sec sm" data-act="um-rm" data-id="${q}">Xóa người dùng</button></div>
 <div class="ck"><small>Tính năng được dùng:</small>${PERMS.map(([k,l])=>`<label><input type="checkbox" data-um="${q}" data-p="${k}"${u.perm&&u.perm[k]?' checked':''}> ${l}</label>`).join('')}</div>
-<div class="ck"><small>Công ty được làm:</small><label><input type="checkbox" data-um="${q}" data-c="*"${cs.includes('*')?' checked':''}> Tất cả công ty</label>${all.map(c=>`<label><input type="checkbox" data-um="${q}" data-c="${esc(c.id)}"${cs.includes(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}</div></div>`;};
+<div class="ck"><small>Công ty được làm:</small><label><input type="checkbox" data-um="${q}" data-c="*"${cs.includes('*')?' checked':''}> Tất cả công ty</label>${all.map(c=>`<label><input type="checkbox" data-um="${q}" data-c="${esc(c.id)}"${cs.includes(c.id)||c.by===id?' checked':''}${c.by===id?' disabled title="Công ty do người này tự thêm"':''}> ${esc(c.name)}${c.by===id?' <small>(tự thêm)</small>':''}</label>`).join('')}</div></div>`;};
   modal(`<h2>Quản lý người dùng</h2><p class="msg">${A.fb?'Ai được vào, thời hạn và khóa: làm ở <a href="https://phanquyen-dtth.web.app/#nguoi-dung" target="_blank" rel="noopener">app Phân quyền DTTH</a>. Tại đây chọn tính năng và công ty cho từng người. Người dùng tài khoản Google chỉ cần đăng nhập một lần là hiện ở mục Chờ giao công ty. Người dùng mật khẩu thì nhập họ tên, email và bấm <b>Tạo tài khoản</b>.':'Người dùng đăng nhập bằng tài khoản claude.ai. Bước 1: mời họ ở nút <b>Share</b> của ứng dụng với quyền chỉnh sửa. Bước 2: tìm tên ở đây, tích quyền và công ty, rồi bấm <b>Lưu phân quyền</b>. Admin (chủ ứng dụng) luôn có toàn quyền.'}</p>
 ${A.fb?`<div class="row"><label style="flex:1">Họ tên<input id="um-n" autocomplete="off"></label><label style="flex:1">Email<input id="um-e" type="email" autocomplete="off"></label><button data-act="um-create">Tạo tài khoản</button></div>
 ${Object.keys(UMP).length?`<h3 style="font-size:14px;margin:14px 0 6px">Chờ giao công ty</h3>${Object.keys(UMP).map(k=>`<div class="umh"><b>${esc(UMP[k].name||'')} <small class="msg">${esc(UMP[k].email||'')}</small></b><button class="sm" data-act="um-pend" data-id="${esc(k)}">Giao công ty</button><button class="sec sm" data-act="um-skip" data-id="${esc(k)}">Bỏ qua</button></div>`).join('')}`:''}`
@@ -867,7 +870,7 @@ async function fbCreateUser(){
     const pw=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(36)).join('')+'Aa1!';
     const c=await sec.auth().createUserWithEmailAndPassword(e,pw);await c.user.updateProfile({displayName:n});const uid=c.user.uid;await sec.auth().signOut();
     try{await FB.auth.sendPasswordResetEmail(e);}catch(x){}
-    UM[uid]={email:e,name:n,perm:{up:true,bank:true,prod:true},cos:['*'],at:Date.now()};
+    UM[uid]={email:e,name:n,perm:{up:true,bank:true,prod:true},cos:[],at:Date.now()};
     await umRender();$('#um-er').className='msg';$('#um-er').textContent='Đã tạo tài khoản cho '+n+' và gửi email để người đó tự đặt mật khẩu. Hãy chỉnh quyền rồi bấm Lưu phân quyền.';
   }catch(x){er.textContent=x&&x.code==='auth/email-already-in-use'?'Email này đã có tài khoản. Hãy nhờ người đó đăng nhập một lần; họ sẽ hiện trong mục "Chờ giao công ty".':fbErr(x);}
 }
@@ -943,19 +946,20 @@ function showView(v){
   $('#side').classList.remove('open');scrollTo(0,0);
 }
 function showPicker(){$('#app').classList.add('hide');$('#gate').classList.add('hide');$('#picker').classList.remove('hide');closeM();renderPicker();renderAuth();}
-function enterApp(){if(!st.co)return showPicker();$('#picker').classList.add('hide');$('#gate').classList.add('hide');$('#app').classList.remove('hide');showView(CUR);}
+function enterApp(){if(!st.co)return showPicker();$('#picker').classList.add('hide');$('#gate').classList.add('hide');$('#app').classList.remove('hide');applyPerm();showView(CUR);}
 function renderPicker(){
   const q=norm(($('#pk-q')||{}).value||''),cur=S.docs.cfg&&S.docs.cfg.cur,all=cos(),l=all.filter(c=>!q||norm([c.name,c.mst,...accts(c).map(a=>a.no+' '+a.bank)].join(' ')).includes(q));
   $('#pk-who').textContent=A.mode==='local'?'Dữ liệu lưu trên trình duyệt này':((A.name||A.email||'')+(A.admin?' · Admin':''));
-  $('#pk-add').classList.toggle('hide',!can('co'));
+  $('#pk-add').classList.toggle('hide',!canAdd());
   const sel=$('#pk-sel'),keep=sel.value;
   sel.innerHTML=l.map(c=>`<option value="${c.id}">${esc(c.name+(c.mst?' — MST '+c.mst:''))}</option>`).join('');
   sel.value=l.some(c=>c.id===keep)&&!q?keep:(!q&&l.some(c=>c.id===cur)?cur:(l[0]?l[0].id:''));
   sel.disabled=!l.length;$('#pk-go').disabled=!l.length;
-  $('#pk-msg').className='msg';$('#pk-msg').innerHTML=l.length?(q?l.length+' / '+all.length+' công ty phù hợp.':all.length+' công ty.'):(all.length?'Không tìm thấy công ty phù hợp.':can('co')?'Chưa có công ty nào. Bấm <b>+ Thêm công ty</b> để bắt đầu.':'Chưa có công ty nào được giao cho bạn. Hãy nhờ Admin cấp quyền công ty.');
+  $('#pk-msg').className='msg';$('#pk-msg').innerHTML=l.length?(q?l.length+' / '+all.length+' công ty phù hợp.':all.length+' công ty.'):(all.length?'Không tìm thấy công ty phù hợp.':canAdd()?'Chưa có công ty nào. Bấm <b>+ Thêm công ty</b> để bắt đầu.':'Chưa có công ty nào được giao cho bạn. Hãy nhờ Admin cấp quyền công ty.');
   pkInfo();
 }
-function pkInfo(){const c=S.docs['co_'+$('#pk-sel').value],cur=S.docs.cfg&&S.docs.cfg.cur;$('#pk-info').innerHTML=c?`<b>${esc(c.name)}</b>${c.id===cur?' · làm gần nhất':''}<br>${esc(c.mst?'MST '+c.mst:'Chưa có mã số thuế')}<br>${esc(accts(c).map(a=>a.no+(a.bank?' · '+a.bank:'')).join(' | ')||'Chưa khai báo tài khoản ngân hàng')}`:'';$('#pk-info').classList.toggle('hide',!c);}
+const coBy=c=>A.mode==='local'||!c.by?'':c.by===A.uid?'Do bạn thêm':(A.admin||A.all)?'Người thêm: '+(c.byName||'khác'):'Được giao';
+function pkInfo(){const c=S.docs['co_'+$('#pk-sel').value],cur=S.docs.cfg&&S.docs.cfg.cur;$('#pk-info').innerHTML=c?`<b>${esc(c.name)}</b>${c.id===cur?' · làm gần nhất':''}${coBy(c)?' · '+esc(coBy(c)):''}<br>${esc(c.mst?'MST '+c.mst:'Chưa có mã số thuế')}<br>${esc(accts(c).map(a=>a.no+(a.bank?' · '+a.bank:'')).join(' | ')||'Chưa khai báo tài khoản ngân hàng')}`:'';$('#pk-info').classList.toggle('hide',!c);}
 function pkGo(){const id=$('#pk-sel').value;if(!id||!S.docs['co_'+id])return;loadCompany(id);enterApp();}
 const dropHtml=(t,info)=>`<div class="drop" id="d-${t}"><div class="modes"><label><input type="radio" name="m-${t}" value="fill"> Điền vào dữ liệu đã có</label><label><input type="radio" name="m-${t}" value="new" checked> Tải mới dữ liệu</label></div><input type="file" accept="${t==='tx'?'.xls,.xlsx,.pdf':'.xls,.xlsx'}" data-w="${t}"${can('up')?'':' disabled'}><span>${esc(info||'')}</span></div>`;
 const CATSUB={kh:'Mã, tên, địa chỉ, mã số thuế khách hàng (file Danh sách khách hàng xuất từ phần mềm kế toán). Dùng để nhận đối tượng trên phiếu thu.',ncc:'Mã, tên, địa chỉ, mã số thuế nhà cung cấp. Dùng để nhận đối tượng trên phiếu chi.',nv:'Mã, tên, phòng ban, chức danh, CMND / CCCD, số tài khoản, ngân hàng. Dùng để nhận các khoản tạm ứng, hoàn ứng, trả lương.',nvl:'Mã, tên, đơn vị tính, TK kho và đơn giá của vật tư hàng hóa. Đơn giá dùng để tính giá vốn khi lập LSX, PX.',dm:'Định mức nguyên vật liệu cho từng thành phẩm (file xuất từ phần mềm kế toán).',tk:'Hệ thống tài khoản của công ty (Số tài khoản, Tên tài khoản). Khi lập phiếu, ô TK Nợ / TK Có gợi ý theo danh sách này và cảnh báo tài khoản không có trong danh sách.',bh:'Sổ chi tiết bán hàng xuất từ phần mềm kế toán. Dùng để lập Lệnh sản xuất, Phiếu nhập kho, Phiếu xuất kho.'};
@@ -1032,18 +1036,19 @@ function coForm(c,first){
 }
 const acRow=a=>`<tr><td><input class="ac-no" value="${esc(a.no||'')}" placeholder="VD 88826889"></td><td><input class="ac-bank" value="${esc(a.bank||'')}" placeholder="VD Eximbank"></td><td><input class="ac-tk" value="${esc(a.tk||'1121')}"></td><td><button class="lnk" data-act="ac-rm" title="Xóa tài khoản">✕</button></td></tr>`;
 async function coSave(id){
-  if(!can('co')){$('#f-er').textContent='Bạn không có quyền thêm / sửa công ty.';return;}
+  const old0=id?S.docs['co_'+id]:null;
+  if(old0?!(can('co')||ownCo(old0)):!canAdd()){$('#f-er').textContent='Bạn không có quyền thêm / sửa công ty này.';return;}
   const v=k=>$('#f-'+k).value.trim(),name=v('name');
   if(!name){$('#f-er').textContent='Vui lòng nhập tên công ty.';return;}
   const old=id?S.docs['co_'+id]:null,cid=id||'c'+Date.now().toString(36);
   const ac=[...document.querySelectorAll('#f-ac tr')].map(r=>({no:r.querySelector('.ac-no').value.trim(),bank:r.querySelector('.ac-bank').value.trim(),tk:r.querySelector('.ac-tk').value.trim()||'1121'})).filter(a=>a.no);
   const dup=ac.find((a,i)=>ac.findIndex(b=>acNo(b.no)===acNo(a.no))!==i);if(dup){$('#f-er').textContent='Số tài khoản '+dup.no+' bị trùng.';return;}
-  await sSet('co_'+cid,{id:cid,name,mst:v('mst'),accts:ac,acct:ac[0]?ac[0].no:'',bank:ac[0]?ac[0].bank:'',pt:v('pt')||'PT',pc:v('pc')||'UNC',at:old?old.at:Date.now(),by:old?old.by||'':A.uid||''});
+  await sSet('co_'+cid,{id:cid,name,mst:v('mst'),accts:ac,acct:ac[0]?ac[0].no:'',bank:ac[0]?ac[0].bank:'',pt:v('pt')||'PT',pc:v('pc')||'UNC',at:old?old.at:Date.now(),by:old?old.by||'':A.uid||'',byName:old?old.byName||'':(A.name||A.email||'')});
   closeM();loadCompany(cid);enterApp();
 }
 async function delFiles(rec){await sDel('f_'+rec.sid);if(rec.assetId&&S.assets)try{await S.assets.delete(rec.assetId);}catch(e){}}
 async function coDel(id,b){
-  if(!can('co'))return;
+  const c0=S.docs['co_'+id];if(!(can('co')||ownCo(c0)))return;
   if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Bấm lần nữa để xác nhận xóa';return;}
   for(const k of Object.keys(S.docs).sort((a,b)=>(a==='co_'+id)-(b==='co_'+id))){
     if(k==='co_'+id||/^(kh|ncc)_/.test(k)&&k.endsWith('_'+id)||new RegExp('^ds[mc]_[a-z]+_'+id+'(_|$)').test(k)||k.startsWith('st_'+id+'_')||k.startsWith('fl_'+id+'_')||k.startsWith('rp_'+id+'_')){if(/^(st|fl)_/.test(k))await delFiles(S.docs[k]);if(/^rp_/.test(k))await rpBlobDel(S.docs[k]);await sDel(k);}
@@ -1254,10 +1259,10 @@ document.addEventListener('click',e=>{
   try{
   if(/^fb-/.test(a))fbAct(a);
   else if(a==='um-create')fbCreateUser();
-  else if(a==='um-pend'){const p=UMP[id]||{};if(!UM[id])UM[id]={email:p.email||'',name:p.name||'',perm:{up:true,bank:true,prod:true},cos:['*'],at:Date.now()};umRender();}
+  else if(a==='um-pend'){const p=UMP[id]||{};if(!UM[id])UM[id]={email:p.email||'',name:p.name||'',perm:{up:true,bank:true,prod:true},cos:[],at:Date.now()};umRender();}
   else if(a==='um-skip'){FB.db.collection('pending').doc(id).delete().catch(()=>{});delete UMP[id];umRender();}
   else if(a==='um')umOpen();else if(a==='um-save')umSave(b);
-  else if(a==='um-add'){if(!UM[id])UM[id]={perm:{up:true,bank:true,prod:true},cos:['*'],at:Date.now()};umRender();}
+  else if(a==='um-add'){if(!UM[id])UM[id]={perm:{up:true,bank:true,prod:true},cos:[],at:Date.now()};umRender();}
   else if(a==='um-full'){UM[id].perm=Object.fromEntries(PERMS.map(([k])=>[k,true]));UM[id].cos=['*'];umRender();}
   else if(a==='um-rm'){delete UM[id];umRender();}
   else if(a==='um-reset'&&A.fb){const em=UM[id]&&UM[id].email;if(!em){$('#um-er').textContent='Người dùng này chưa có email.';}else FB.auth.sendPasswordResetEmail(em).then(()=>{$('#um-er').className='msg';$('#um-er').textContent='Đã gửi email đặt lại mật khẩu tới '+em+'.';}).catch(x=>{$('#um-er').textContent=fbErr(x);});}
@@ -1545,7 +1550,7 @@ document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>dlProd(b.dataset
   if(!allowed())return;
   if(A.mode==='cloud'){afterUnlock('');return;}
   $('#sync').textContent=S.shared?'Dữ liệu dùng chung: mọi người được chia sẻ link đều thấy và cập nhật cùng lúc.':S.coll?'Dữ liệu chỉ lưu trên trình duyệt này.':'';
-  showPicker();if(!cos().length&&can('co'))coForm(null,false);
+  showPicker();if(!cos().length&&canAdd())coForm(null,false);
   if(!window.XLSX)note('Chưa tải được thư viện đọc Excel. Hãy kiểm tra kết nối Internet rồi tải lại trang (F5).',1);
   else if(!S.coll)note('Trình duyệt không cho lưu dữ liệu: dữ liệu chỉ tồn tại trong phiên hiện tại, tải lại trang sẽ mất.',1);
 })();

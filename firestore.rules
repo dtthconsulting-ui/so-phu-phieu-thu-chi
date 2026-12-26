@@ -24,6 +24,11 @@ service cloud.firestore {
     function member() { return listed() && exists(aclPath()) && acl().get('email', mail()).lower() == mail(); }
     function can(p) { return isAdmin() || (member() && inTime() && ax().role in ['admin', 'editor'] && acl().perm.get(p, false) == true); }
     function allCos() { return seeAll() || (member() && '*' in acl().cos && ax().orgKind == 'internal'); }
+    // Người dùng có vai trò Nhập liệu trở lên, còn hạn: được tự thêm công ty khách hàng.
+    function writer() { return member() && inTime() && ax().role in ['admin', 'editor']; }
+    function coBy(cid) { return get(/databases/$(db)/documents/companies/$(cid)).data.by; }
+    // Công ty do chính người này thêm: được xử lý đầy đủ dữ liệu của công ty đó.
+    function own(cid) { return writer() && coBy(cid) == request.auth.uid; }
     function coOk(cid) { return allCos() || (member() && (cid in acl().cos || get(/databases/$(db)/documents/companies/$(cid)).data.by == request.auth.uid)); }
 
     match /dtth_access/{m} {
@@ -55,16 +60,18 @@ service cloud.firestore {
     match /companies/{cid} {
       allow get: if allCos() || (member() && (cid in acl().cos || resource.data.by == request.auth.uid));
       allow list: if allCos() || (member() && resource.data.by == request.auth.uid);
-      allow create: if can('co') && request.resource.data.by == request.auth.uid;
-      allow update, delete: if can('co') && coOk(cid);
+      // Ai thêm công ty thì công ty đó mang uid của người thêm; người khác không thấy nếu không được giao.
+      allow create: if (isAdmin() || writer()) && request.resource.data.by == request.auth.uid;
+      allow update: if (can('co') && coOk(cid)) || (writer() && resource.data.by == request.auth.uid && request.resource.data.by == request.auth.uid);
+      allow delete: if (can('co') && coOk(cid)) || (writer() && resource.data.by == request.auth.uid);
       match /docs/{id} {
         allow read: if coOk(cid);
-        allow write: if coOk(cid) && (can('up') || can('del') || can('co') || can('bank') || can('prod'));
+        allow write: if (coOk(cid) && (can('up') || can('del') || can('co') || can('bank') || can('prod'))) || own(cid);
       }
       // Nội dung file kết quả (mục Báo cáo): chỉ tải khi cần, không đồng bộ tự động.
       match /files/{id} {
         allow read: if coOk(cid);
-        allow write: if coOk(cid) && (can('up') || can('del') || can('bank') || can('prod'));
+        allow write: if (coOk(cid) && (can('up') || can('del') || can('bank') || can('prod'))) || own(cid);
       }
     }
   }

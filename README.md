@@ -21,4 +21,5 @@
 - Ai được vào, vai trò, thời hạn, khóa: app Phân quyền DTTH ghi vào `dtth_access/{email}`.
 - Tính năng và công ty của từng người: nút **Quản lý người dùng** của app này, lưu ở `acl/{uid}`.
 - Hết hạn: vẫn xem và tải file đã lưu, không thêm hoặc sửa được.
+- Người dùng có vai trò Nhập liệu trở lên tự thêm được công ty khách hàng. Công ty đó chỉ người thêm và Quản trị thấy, người thêm được xử lý đầy đủ dữ liệu của công ty. Người khác chỉ thấy khi Admin giao công ty đó cho họ.
 - Quy tắc bảo mật ở `firestore.rules`. Kho này công khai nên email quản trị không ghi ở đây, chỉ thay vào khi dán lên Firebase.
