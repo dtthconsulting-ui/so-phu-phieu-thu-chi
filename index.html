@@ -286,7 +286,11 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('vi-VN');
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
-const STOP=new Set('CONG TY TNHH CO PHAN CP TM MTV DICH VU SX VA THUONG MAI SAN XUAT HO KINH DOANH CHI NHANH TRACH NHIEM HUU HAN MOT THANH VIEN'.split(' '));
+const STOP=new Set('CONG TY TNHH CO PHAN CP TM MTV DICH VU SX VA THUONG MAI SAN XUAT HO KINH DOANH CHI NHANH TRACH NHIEM HUU HAN MOT THANH VIEN DOANH NGHIEP TU NHAN'.split(' '));
+/* đưa tên về một dạng chung: bỏ dấu (sổ phụ không dấu, danh mục có dấu), viết hoa, mở các chữ viết tắt hay gặp trên sổ phụ */
+const ABBR={CTY:'CONG TY',CONGTY:'CONG TY',CP:'CO PHAN',MTV:'MOT THANH VIEN',TM:'THUONG MAI',DV:'DICH VU',SX:'SAN XUAT',XD:'XAY DUNG',XNK:'XUAT NHAP KHAU',QC:'QUANG CAO',CN:'CHI NHANH',VN:'VIET NAM',KD:'KINH DOANH',TB:'THIET BI',HKD:'HO KINH DOANH',DNTN:'DOANH NGHIEP TU NHAN',TMDV:'THUONG MAI DICH VU',SXTM:'SAN XUAT THUONG MAI',TNHHMTV:'TNHH MOT THANH VIEN',CTCP:'CONG TY CO PHAN'};
+const canon=s=>{let t=' '+norm(s)+' ';t=t.replace(/ TRACH NHIEM HUU HAN /g,' TNHH ').replace(/ CT (?=TNHH|CP|CO PHAN)/g,' CONG TY ');
+  return t.trim().split(' ').map(w=>ABBR[w]||w).join(' ');};
 const st={kh:[],ncc:[],nv:[],tx:[],own:'',thu:[],chi:[],map:{thu:{},chi:{}}};
 const needLib=(lib,name)=>{if(!window[lib])throw new Error('Chưa tải được thư viện '+name+'. Hãy kiểm tra kết nối Internet rồi tải lại trang (F5).');};
 
@@ -303,7 +307,7 @@ function parseParty(aoa){
   for(const r of aoa.slice(hi+1)){
     const code=String(r[c]||'').trim(),name=String(r[n]||'').trim();
     if(!code||!name)continue;
-    const full=norm(name),core=full.split(' ').filter(t=>t&&!STOP.has(t));
+    const full=canon(name),core=full.split(' ').filter(t=>t&&!STOP.has(t));
     out.push({code,name,addr:String(r[a]||'').trim(),mst:String(r[m]||'').replace(/\s/g,''),full:' '+full+' ',core,coreStr:' '+core.join(' ')+' '});
   }
   return out;
@@ -648,8 +652,17 @@ async function parseOcr(pages,cell){
   const H=head.replace(/\s+/g,' '),acct=(H.match(/S[ốoôồổ]\s*t[àa]i\s*kho[ảa]n\W{0,3}(\d{6,})/i)||H.match(/(?:Account\s*No|STK|Số TK)\W{0,3}(\d{6,})/i)||[])[1]||'';
   return{tx,acct,own:(H.match(/(?:ĐKKD|GPĐKKD|CMND|MST)\W{0,3}(\d{9,13})/i)||[])[1]||'',tot,bank:guessBank(H)||guessBank(pages.map(p=>p.words.map(w=>w.s).join(' ')).join(' ')),ocr:true,chk};
 }
+/* độ hiếm của từng chữ trong danh mục: chữ ít đối tượng có (VD "LOC THO") nặng ký hơn chữ phổ biến (VD "VIET NAM") */
+const IDF=new WeakMap(),GEN=new Set('VIET NAM QUOC TE XAY DUNG DAU TU PHAT TRIEN THIET BI GIAI PHAP CONG NGHE KY THUAT VAN TAI VAT TU NOI THAT QUANG CAO XUAT NHAP KHAU TONG HOP DIEN TU MOI TRUONG NGUYEN TRAN PHAM HOANG HUYNH PHAN DANG DUONG TRUONG THANH THANG MINH HUNG LONG PHAT HUONG'.split(' '));
+/* một âm tiết tiếng Việt (không dấu): chữ như "CUONG", "LUONG" quá phổ biến; tên riêng kiểu "TECHPAL", "KYDOSU" thì không phải âm tiết */
+const VNSYL=/^(NGH|NG|NH|CH|GH|GI|KH|PH|QU|TH|TR|[BCDGHKLMNPRSTVX])?(UYE|UYA|UYU|IEU|YEU|OAI|OAY|OEO|UOI|UOU|UAY|UAI|UYE|IE|IA|IU|OA|OE|OI|OO|UA|UE|UI|UO|UU|UY|YE|AI|AO|AU|AY|EO|EU|[AEIOUY])(NG|NH|CH|[CMNPT])?$/;
+function idfOf(list){let m=IDF.get(list);if(m)return m;const df=new Map();for(const p of list)for(const t of new Set(p.core))df.set(t,(df.get(t)||0)+1);
+  m=t=>Math.log(1+(list.length+1)/((df.get(t)||0)+.5));m.df=t=>df.get(t)||0;IDF.set(list,m);return m;}
+/* hai chữ dài chỉ lệch một ký tự (gõ sai, ảnh chụp đọc nhầm) */
+const near1=(a,b)=>{if(a===b)return true;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1||Math.min(la,lb)<5)return false;let i=0,j=0,e=0;
+  while(i<la&&j<lb){if(a[i]===b[j]){i++;j++;continue;}if(++e>1)return false;if(la>lb)i++;else if(lb>la)j++;else{i++;j++;}}return e+(la-i)+(lb-j)<=1;};
 function match(content,list,own){
-  const C=' '+norm(content)+' ',set=new Set(C.trim().split(' ')),CN=C.replace(/ /g,'');
+  const C=' '+canon(content)+' ',tok=C.trim().split(' '),set=new Set(tok),CN=C.replace(/ /g,''),idf=idfOf(list),lng=tok.filter(t=>t.length>=5);
   const ids=(content.match(/(?<!\d)(?:\d{12}|\d{10}(?:-\d{3})?)(?!\d)/g)||[]).filter(x=>x!==own);
   let best=null,bs=0;
   for(const p of list){
@@ -663,9 +676,24 @@ function match(content,list,own){
     /* sổ phụ hay ngắt chữ giữa từ (VD "HONG P  HAT"): so khớp sau khi bỏ khoảng trắng */
     if(s<85){const f=p.full.replace(/ /g,''),c=p.coreStr.replace(/ /g,'');
       if(f.length>=10&&CN.includes(f))s=85;else if(s<70&&c.length>=8&&CN.includes(c))s=70;}
+    /* khớp theo trọng số: đủ các chữ đặc trưng (có thể dính liền, sai một ký tự, bị cắt cụt cuối tên) */
+    let cov=0;
+    if(s<75&&p.core.length){let tw=0,mw=0,k=0,last=-1;
+      const hs=[];
+      for(const t of p.core){const w=idf(t);tw+=w;const syl=VNSYL.test(t),ex=set.has(t);
+        /* âm tiết tiếng Việt phải khớp đúng (PHONG khác PHUONG); tên riêng thì cho dính liền hoặc sai một ký tự */
+        const hit=ex||t.length>=4&&CN.includes(t)&&(!syl||p.core.length>1)||!syl&&t.length>=5&&lng.some(x=>near1(t,x));if(hit){mw+=w;k++;hs.push(t);}}
+      cov=mw/tw;const strong=mw>=3.5||p.coreStr.length>=9;
+      if(cov>.999&&strong&&(p.core.length>=2?true:p.coreStr.length>=7&&!VNSYL.test(p.core[0])))s=Math.max(s,68);
+      /* thiếu chữ cuối (sổ phụ cắt cụt tên): các chữ khớp phải đứng liền nhau đúng thứ tự */
+      else if(cov>=.75&&k>=2&&strong&&C.includes(' '+hs.join(' ')+' '))s=Math.max(s,55+cov*8);
+      /* tên riêng hiếm, chỉ một đối tượng trong danh mục có (VD "TECHPAL") */
+      if(s<64&&p.core.some(t=>t.length>=5&&set.has(t)&&idf.df(t)===1&&!GEN.has(t)&&!VNSYL.test(t)))s=64;
+    }
+    s+=cov/100;
     if(s>bs){bs=s;best=p;}
   }
-  return {p:best,s:bs};
+  return bs>=55?{p:best,s:bs}:{p:null,s:0};
 }
 /* nhân viên: chỉ nhận khi có đủ họ tên, số CMND/CCCD hoặc số tài khoản trong nội dung (tránh nhầm tên ngắn) */
 function matchNV(content,party,list){
@@ -1081,7 +1109,7 @@ async function fbCreateUser(){
 }
 const slug=s=>norm(s).toLowerCase().replace(/ /g,'_').slice(0,30)||'cong_ty';
 const fdt=t=>new Date(t).toLocaleDateString('vi-VN');
-const mkParty=(code,name,addr,mst)=>{const full=norm(name),core=full.split(' ').filter(t=>t&&!STOP.has(t));return{code,name,addr,mst,full:' '+full+' ',core,coreStr:' '+core.join(' ')+' '};};
+const mkParty=(code,name,addr,mst)=>{const full=canon(name),core=full.split(' ').filter(t=>t&&!STOP.has(t));return{code,name,addr,mst,full:' '+full+' ',core,coreStr:' '+core.join(' ')+' '};};
 const note=(t,er)=>{const m=$('#msg');m.textContent=t;m.className='msg'+(er?' er':'');};
 const cOf=id=>id==='cfg'&&S.me?S.me:S.coll;
 async function sSet(id,d){S.docs[id]=d;if(S.coll)try{await cOf(id).doc(id).set(d);}catch(e){note('Không lưu được dữ liệu: '+((e&&(e.message||e.code))||e),1);return false;}return true;}
