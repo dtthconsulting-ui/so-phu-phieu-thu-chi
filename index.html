@@ -189,7 +189,7 @@ main{margin:0 auto}
 </div>
 
 <div class="view" id="v-tx">
-<section class="card"><div class="ph"><div><h2>Sổ phụ ngân hàng</h2><p class="sub">Chọn tài khoản ngân hàng rồi tải sổ phụ (Excel hoặc PDF). Nếu trên sổ phụ có số tài khoản, ứng dụng tự nhận đúng tài khoản.</p></div></div>
+<section class="card"><div class="ph"><div><h2>Sổ phụ ngân hàng</h2><p class="sub">Chọn tài khoản ngân hàng rồi tải sổ phụ (Excel, PDF, PDF scan hoặc ảnh chụp JPG / PNG; sổ phụ nhiều trang ảnh thì chọn cùng lúc tất cả các ảnh). Nếu trên sổ phụ có số tài khoản, ứng dụng tự nhận đúng tài khoản.</p></div></div>
 <div class="row" style="margin-top:0"><label>Tài khoản ngân hàng<select id="txAcct"></select></label><button class="sec" data-v="ac">Quản lý tài khoản</button></div>
 <div id="tx-drop" style="margin-top:12px"></div></section>
 <section class="card"><h2>Sổ phụ đã tải</h2><div class="wrap" id="tx-list"></div><p class="msg" id="tx-msg"></p></section>
@@ -390,7 +390,7 @@ function splitDesc(lines){
   }
   return res;
 }
-async function parsePdf(file){
+async function parsePdf(file,prog){
   needLib('pdfjsLib','đọc PDF');
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
@@ -457,7 +457,8 @@ async function parsePdf(file){
     }
     for(const r of pageRows)if(r.pre||r.post)r.words=[...(r.pre||[]),...r.words,...(r.post||[])];
   }
-  if(!rows.length)throw new Error(seen?'không nhận dạng được bảng giao dịch trong PDF (bố cục khác sổ phụ mẫu). Hãy dùng bản Excel.':'PDF không có lớp chữ (có thể là bản scan ảnh). Hãy dùng bản Excel.');
+  if(!seen)return ocrFiles([file],prog||(()=>{}));
+  if(!rows.length)throw new Error('không nhận dạng được bảng giao dịch trong PDF (bố cục khác sổ phụ mẫu). Hãy dùng bản Excel.');
   if(open==null){const o=(head.match(/Số dư đầu kỳ:\s*([\d,]+)/)||[])[1];if(o)open=toN(o);}
   const thr=cC!=null&&cD!=null?(cC+cD)/2:null,n=rows.length;
   /* thứ tự sổ phụ: cũ nhất trước (tăng dần) hay mới nhất trước */
@@ -476,6 +477,176 @@ async function parsePdf(file){
   });
   const acct=(head.match(/Số tài khoản:\s*(\d+)/)||head.match(/Account No\.?:?\s*(\d{6,})/)||[])[1]||'';
   return {tx,acct,own:(head.match(/Số ĐKKD\/CMND\s*(\d+)/)||[])[1]||'',tot,bank:guessBank(head)};
+}
+/* ===== Sổ phụ dạng ảnh hoặc PDF scan: nhận dạng chữ (OCR) ngay trên trình duyệt bằng Tesseract.js ===== */
+const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const isImg=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name);
+const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('không tải được thư viện nhận dạng chữ. Kiểm tra kết nối mạng rồi thử lại.'));document.head.appendChild(s);});
+const OCRW={};
+async function ocrW(k){
+  if(!window.Tesseract)await loadJs(TESS_URL);
+  if(!OCRW[k])OCRW[k]=(async()=>{const w=await Tesseract.createWorker(k==='num'?'eng':'vie',1);
+    await w.setParameters(k==='num'?{tessedit_pageseg_mode:'6',tessedit_char_whitelist:'0123456789,./'}:k==='dsc'?{tessedit_pageseg_mode:'6'}:{preserve_interword_spaces:'1'});return w;})().catch(e=>{delete OCRW[k];throw e;});
+  return OCRW[k];
+}
+/* làm sạch ảnh: đưa nền về trắng đều (ảnh chụp, bản scan bị tối góc), chuyển xám */
+function ocrPrep(img,w,h){
+  const s=w<2000?2000/w:w>2600?2600/w:1,W=Math.round(w*s),H=Math.round(h*s),c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
+  const d=x.getImageData(0,0,W,H),p=d.data,n=W*H,g=new Float32Array(n);
+  for(let i=0;i<n;i++)g[i]=.299*p[4*i]+.587*p[4*i+1]+.114*p[4*i+2];
+  const B=32,gw=Math.ceil(W/B),gh=Math.ceil(H/B),m=new Float32Array(gw*gh),m2=new Float32Array(gw*gh);
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const j=(y/B|0)*gw+(X/B|0),v=g[y*W+X];if(v>m[j])m[j]=v;}
+  for(let by=0;by<gh;by++)for(let bx=0;bx<gw;bx++){let t=0,k=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=by+dy,xx=bx+dx;if(yy>=0&&yy<gh&&xx>=0&&xx<gw){t+=m[yy*gw+xx];k++;}}m2[by*gw+bx]=Math.max(t/k,60);}
+  for(let y=0;y<H;y++){const fy=Math.min(Math.max(y/B-.5,0),gh-1),y0=fy|0,y1=Math.min(y0+1,gh-1),ty=fy-y0;
+    for(let X=0;X<W;X++){const fx=Math.min(Math.max(X/B-.5,0),gw-1),x0=fx|0,x1=Math.min(x0+1,gw-1),tx=fx-x0;
+      const bg=(m2[y0*gw+x0]*(1-tx)+m2[y0*gw+x1]*tx)*(1-ty)+(m2[y1*gw+x0]*(1-tx)+m2[y1*gw+x1]*tx)*ty,i=y*W+X,v=Math.min(255,g[i]*255/bg);
+      p[4*i]=p[4*i+1]=p[4*i+2]=v;}}
+  x.putImageData(d,0,0);return c;
+}
+async function ocrPage(c,again){
+  const w=await ocrW('txt'),r=await w.recognize(c,{},{blocks:true}),words=[],ang=[];
+  for(const b of r.data.blocks||[])for(const pg of b.paragraphs)for(const l of pg.lines){
+    const bl=l.baseline;if(bl&&bl.x1-bl.x0>c.width/8)ang.push(Math.atan2(bl.y1-bl.y0,bl.x1-bl.x0));
+    for(const t of l.words){const s=t.text.trim();if(s)words.push({s,c:t.confidence,...t.bbox});}}
+  /* ảnh chụp bị nghiêng: xoay thẳng rồi đọc lại */
+  ang.sort((a,b)=>a-b);const a=ang.length>=5?ang[ang.length>>1]:0;
+  if(!again&&Math.abs(a)>.004&&Math.abs(a)<.2){
+    const W=c.width,H=c.height,d=document.createElement('canvas');d.width=W;d.height=H;const x=d.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+    x.translate(W/2,H/2);x.rotate(-a);x.drawImage(c,-W/2,-H/2);return ocrPage(d,1);}
+  return{c,W:c.width,H:c.height,words};
+}
+/* đọc lại một ô số / ngày riêng lẻ, chỉ nhận chữ số: chính xác hơn nhiều so với đọc cả trang */
+async function ocrCell(pg,t,k){
+  const L=Math.max(0,t.x0-12),T=Math.max(0,t.y0-10),R=Math.min(pg.W,t.x1+12),Bt=Math.min(pg.H,t.y1+10),c=document.createElement('canvas');
+  c.width=(R-L)*2;c.height=(Bt-T)*2;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(pg.c,L,T,R-L,Bt-T,0,0,c.width,c.height);
+  const r=await (await ocrW(k||'num')).recognize(c);return{s:r.data.text.trim().replace(/\s+/g,k==='dsc'?' ':''),c:r.data.confidence};
+}
+async function ocrFiles(files,prog){
+  const pages=[];
+  for(const f of files){
+    if(/\.pdf$/i.test(f.name)){
+      needLib('pdfjsLib','đọc PDF');
+      const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+      for(let i=1;i<=pdf.numPages;i++){prog('Đang nhận dạng chữ trang '+(pages.length+1)+'…');
+        const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:2400/v0.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;
+        pages.push(await ocrPage(ocrPrep(c,c.width,c.height)));}
+    }else{prog('Đang nhận dạng chữ trang '+(pages.length+1)+'…');
+      const bm=await createImageBitmap(f).catch(()=>{throw new Error('không mở được ảnh '+f.name+' (dùng ảnh JPG hoặc PNG).');});
+      pages.push(await ocrPage(ocrPrep(bm,bm.width,bm.height)));}
+  }
+  prog('Đang đối chiếu số tiền…');
+  return parseOcr(pages,ocrCell);
+}
+const ocrDate=s=>{
+  s=String(s||'');const ok=(d,m,y)=>d>=1&&d<=31&&m>=1&&m<=12&&y>=2000&&y<=2099,f=(d,m,y)=>String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y;
+  const m=s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);if(m&&ok(+m[1],+m[2],+m[3]))return f(+m[1],+m[2],+m[3]);
+  const D=s.replace(/\D/g,'');if(D.length>=8&&/[\/.\-]/.test(s)||D.length===8){const d=+D.slice(0,2),mo=+D.slice(2,4),y=+D.slice(4,8);if(ok(d,mo,y))return f(d,mo,y);}
+  return'';
+};
+const ocrAmt=s=>{s=String(s||'');if(/[A-Za-zÀ-ỹ]/.test(s)||!/\d/.test(s))return null;const D=s.replace(/\D/g,'');return D?{v:+D,grp:/^\d{1,3}([.,\/]\d{3})*$/.test(s.replace(/^[-(]+|[).]+$/g,''))}:null;};
+const OJUNK=/^[|¡!Ìï\[\]{}_~—–\-“”"'`.,:;‘’•*\\]+$/;
+/* dò các dòng chữ trong cột Ghi nợ / Ghi có theo mật độ điểm tối (bỏ đường kẻ bảng) */
+function ocrBands(pg,cols,k,top,bot){
+  const u=1/k,x=pg.c.getContext('2d',{willReadFrequently:true}),ya=Math.max(0,Math.round(top*u)),yb=Math.min(pg.H,Math.round(Math.min(bot,1e6)*u)),h=yb-ya;
+  if(h<20)return[];const ink=new Uint8Array(h);
+  for(const z of ['dr','cr']){const C=cols.find(c=>c.k===z);if(!C||C.L<0||C.R>1e8)continue;
+    const xa=Math.max(0,Math.round((C.L+6)*u)),xb=Math.min(pg.W,Math.round((C.R-6)*u)),w=xb-xa;if(w<10)continue;
+    const d=x.getImageData(xa,ya,w,h).data,vc=new Uint32Array(w);
+    for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(d[4*(y*w+i)]<140)vc[i]++;
+    for(let y=0;y<h;y++){let n=0;for(let i=0;i<w;i++)if(vc[i]<h*.4&&d[4*(y*w+i)]<140)n++;if(n>=3&&n<w*.6)ink[y]=1;}
+  }
+  const B=[],mg=Math.max(2,Math.round(4*u)),mn=8*u,mx=70*u;let s=-1,e=-1;
+  const push=()=>{if(s>=0&&e-s+1>=mn&&e-s+1<=mx)B.push({y0:ya+s,y1:ya+e,cy:(ya+(s+e)/2)*k});};
+  for(let y=0;y<h;y++)if(ink[y]){if(s>=0&&y-e>mg){push();s=y;}else if(s<0)s=y;e=y;}
+  push();return B;
+}
+async function parseOcr(pages,cell){
+  if(window.__ocrDbg)window.__ocrPages=pages.map(p=>({W:p.W,H:p.H,words:p.words}));
+  const N=s=>norm(s).replace(/ /g,''),rows=[];let head='',tot=null,cols=null,chk=0,idx=0;
+  const lineUp=(ws,tol)=>{const L=[];for(const w of [...ws].sort((a,b)=>a.cy-b.cy)){const l=L[L.length-1];if(l&&w.cy-l.cy<tol){l.w.push(w);l.cy=(l.cy*(l.w.length-1)+w.cy)/l.w.length;}else L.push({cy:w.cy,w:[w]});}L.forEach(l=>l.w.sort((a,b)=>a.x0-b.x0));return L;};
+  for(let pi=0;pi<pages.length;pi++){
+    const pg=pages[pi],k=2000/pg.W,ws=pg.words.map(w=>({...w,X0:w.x0*k,X1:w.x1*k,cx:(w.x0+w.x1)/2*k,cy:(w.y0+w.y1)/2*k}));
+    const lines=lineUp(ws,15);
+    /* dòng tiêu đề bảng: có ít nhất 3 trong các cột ngày, ghi nợ, ghi có, số dư, diễn giải */
+    let hl=null,gs=null;
+    for(const l of lines){
+      const g=[];for(const w of l.w){const G=g[g.length-1];if(G&&w.X0-G.X1<38){G.w.push(w);G.X1=w.X1;}else g.push({w:[w],X0:w.X0,X1:w.X1});}
+      for(const G of g){const t=N(G.w.map(w=>w.s).join(' '));G.t=t;
+        G.k=/DIENGIAI|NOIDUNG|DESCRIPTION|REMARK|DIENGIA/.test(t)?'desc':/GHINO|^NO$|DEBIT|PHATSINHNO|WITHDRAW|SOTIENRUT/.test(t)?'dr':/GHICO|^CO$|CREDIT|PHATSINHCO|DEPOSIT|SOTIENGUI/.test(t)?'cr':/SODU|^DU$|BALANCE/.test(t)?'bal':/THOIGIAN|GIOGD/.test(t)?'time':/NGAY|DATE/.test(t)?'date':'';}
+      const ks=new Set(g.map(G=>G.k));if(ks.has('dr')&&ks.has('cr')&&(ks.has('desc')||ks.has('date')||ks.has('bal'))){hl=l;gs=g;break;}
+    }
+    if(pi===0)head=lines.filter(l=>!hl||l.cy<hl.cy).map(l=>l.w.map(w=>w.s).join(' ')).join('\n').normalize('NFC');
+    if(gs){
+      /* ranh giới cột: chỗ trống dọc giữa hai tiêu đề (tiêu đề thường căn giữa nên không lấy trung điểm) */
+      const y0=hl.cy+14,cov=new Uint16Array(520);
+      for(const w of ws)if(w.cy>y0&&w.X1-w.X0<400)for(let b=Math.max(0,w.X0/4|0);b<=Math.min(519,w.X1/4|0);b++)cov[b]++;
+      const cut=(a,b)=>{const ca=(a.X0+a.X1)/2,cb=(b.X0+b.X1)/2;let best=null;for(let i=Math.ceil(ca/4);i<=Math.floor(cb/4);i++){let j=i;while(j+1<=cb/4&&cov[j+1]===cov[i])j++;const v=cov[i],len=j-i+1;if(!best||v<best.v||v===best.v&&len>best.len)best={v,len,x:(i+j+1)*2};i=j;}return best?best.x:(a.X1+b.X0)/2;};
+      const bs=gs.slice(1).map((G,i)=>cut(gs[i],G));
+      cols=gs.map((G,i)=>({k:G.k,L:i?bs[i-1]:-1e9,R:i<gs.length-1?bs[i]:1e9}));
+      if(window.__ocrDbg)window.__ocrDbg.push({p:pi,hy:hl.cy,cols});
+    }
+    if(!cols)continue;
+    const zone=x=>{const c=cols.find(c=>x>=c.L&&x<c.R);return c?c.k:'';};
+    const top=hl?hl.cy+14:0;
+    /* dòng tổng cộng: hết bảng giao dịch */
+    let bot=1e9,totL=null;
+    for(const l of lines)if(l.cy>top&&/TONGCONG|TONGSO|TOTAL|CONGPHATSINH|TONGPHATSINH/.test(N(l.w.filter(w=>!['desc'].includes(zone(w.cx))).map(w=>w.s).join(' ')))){bot=l.cy-14;totL=l;break;}
+    const body=ws.filter(w=>w.cy>top&&w.cy<bot),toks=[],desc=[];
+    for(const w of body){const z=zone(w.cx);
+      if(z==='dr'||z==='cr'||z==='bal'){const a=ocrAmt(w.s);if(a&&(a.v===0||String(a.v).length>=3))toks.push({...w,z,a});}
+      else if(z==='date'||z==='time'){const d=ocrDate(w.s);if(d||z==='date'&&/\d{4}/.test(w.s))toks.push({...w,z,d});}
+      else if(z==='desc'&&!OJUNK.test(w.s)&&!(w.c<25&&w.s.length<=2))desc.push(w);}
+    /* mỗi dòng có mực trong cột Ghi nợ / Ghi có là một giao dịch; không dò được thì gom các số tiền, ngày cùng độ cao */
+    const bands=ocrBands(pg,cols,k,top,bot);let cl=[];
+    if(bands.length){cl=bands.map(b=>({cy:b.cy,b,t:[]}));for(const t of toks){let m=null;for(const c of cl)if(!m||Math.abs(c.cy-t.cy)<Math.abs(m.cy-t.cy))m=c;if(m&&Math.abs(m.cy-t.cy)<26)m.t.push(t);}}
+    else for(const t of toks.sort((a,b)=>a.cy-b.cy)){const c=cl[cl.length-1];if(c&&t.cy-c.y0<26)c.t.push(t);else cl.push({y0:t.cy,t:[t]});}
+    const pr=[],zc=z=>cols.find(c=>c.k===z&&c.L>0&&c.R<1e8);
+    for(const c of cl){
+      const r={idx:idx++,cy:c.cy!=null?c.cy:c.t.reduce((s,t)=>s+t.cy,0)/c.t.length,dr:0,cr:0,bal:null,ds:[],chk:false,w:[]};
+      for(const z of ['dr','cr','bal']){
+        const a=c.t.filter(t=>t.z===z);
+        if(!a.length){const C=c.b&&zc(z);if(C){const q=await cell(pg,{x0:(C.L+8)/k,x1:(C.R-8)/k,y0:c.b.y0-3,y1:c.b.y1+3}),b=ocrAmt(q.s);
+          if(b&&b.v>0){if(!(b.grp&&q.c>=60))r.chk=true;if(z==='bal')r.bal=b.v;else r[z]=b.v;}}continue;}
+        const t=a.sort((u,v)=>String(v.a.v).length-String(u.a.v).length)[0];let v=t.a.v,ok=t.a.grp;
+        if(v>0){const q=await cell(pg,t),b=ocrAmt(q.s);if(b&&b.v>0){ok=b.grp&&q.c>=60||b.v===v&&b.grp;v=b.v;}else ok=false;}
+        if(!ok&&v>0)r.chk=true;
+        if(z==='bal')r.bal=v;else r[z]=v;
+      }
+      for(const t of c.t.filter(t=>t.z==='date')){const q=await cell(pg,t),d=ocrDate(q.s);if(d)r.ds.push([d,2]);if(t.d)r.ds.push([t.d,1]);}
+      for(const t of c.t.filter(t=>t.z==='time'))if(t.d)r.ds.push([t.d,1.5]);
+      if(!r.ds.length&&c.b)for(const z of ['date','time']){const C=zc(z);if(!C)continue;const q=await cell(pg,{x0:(C.L+6)/k,x1:(C.R-6)/k,y0:c.b.y0-3,y1:c.b.y1+3}),d=ocrDate(q.s);if(d){r.ds.push([d,1]);break;}}
+      const hasD=r.ds.length>0||c.t.some(t=>t.z==='date'||t.z==='time');
+      /* có ngày nhưng ô số tiền bị đọc hỏng: đọc lại cả ô theo cột */
+      if(hasD&&!r.dr&&!r.cr&&!c.b)for(const z of ['dr','cr']){const C=cols.find(c=>c.k===z);if(!C||C.L<0||C.R>1e8)continue;
+        const q=await cell(pg,{x0:(C.L+15)/k,x1:(C.R-15)/k,y0:(r.cy-17)/k,y1:(r.cy+17)/k}),b=ocrAmt(q.s);if(b&&b.v>0&&b.grp){r[z]=b.v;r.chk=true;break;}}
+      if((r.dr||r.cr)&&hasD)pr.push(r);
+    }
+    for(const w of desc){let b=null;for(const r of pr)if(!b||Math.abs(r.cy-w.cy)<Math.abs(b.cy-w.cy))b=r;if(b&&Math.abs(b.cy-w.cy)<60)b.w.push(w);}
+    const D=cols.find(c=>c.k==='desc');
+    for(let i=0;i<pr.length;i++){const r=pr[i];r.content=lineUp(r.w,12).map(l=>l.w.map(w=>w.s.replace(/^[|¡!Ìï]+|[|¡!]+$/g,'')).filter(Boolean).join(' ')).join(' ').replace(/\s+/g,' ').trim();
+      /* đọc lại riêng ô diễn giải của từng giao dịch */
+      if(D&&r.w.length){const y0=Math.max(Math.min(...r.w.map(w=>w.y0))*k,i?(pr[i-1].cy+r.cy)/2:0),y1=Math.min(Math.max(...r.w.map(w=>w.y1))*k,i<pr.length-1?(pr[i+1].cy+r.cy)/2:1e9);
+        const q=await cell(pg,{x0:Math.max(D.L+4,0)/k,x1:Math.min(D.R,2000)/k,y0:(y0-4)/k,y1:(y1+4)/k},'dsc'),t=q.s.replace(/[|¡]/g,' ').replace(/\s+/g,' ').trim();
+        if(t.length>=r.content.length*.6&&q.c>=40)r.content=t;}
+      rows.push(r);}
+    if(totL){const t={dr:0,cr:0};let n=0;for(const w of ws.filter(w=>Math.abs(w.cy-totL.cy)<26)){const z=zone(w.cx);if(z!=='dr'&&z!=='cr')continue;const a=ocrAmt(w.s);if(!a)continue;const q=await cell(pg,w),b=ocrAmt(q.s);t[z]=b&&b.v?b.v:a.v;n++;}if(n)tot=t;}
+  }
+  if(!cols)throw new Error('không tìm thấy bảng giao dịch trong ảnh (cần thấy dòng tiêu đề có cột Ghi nợ, Ghi có). Hãy chụp thẳng, rõ nét, đủ cả dòng tiêu đề.');
+  if(!rows.length)throw new Error('không đọc được giao dịch nào trong ảnh. Hãy dùng ảnh rõ nét hơn hoặc bản Excel.');
+  /* chọn ngày: ưu tiên ngày đọc lại ở cột Ngày, cân với cột Thời gian và thứ tự ngày tăng dần */
+  let prev=0;
+  rows.forEach((r,i)=>{
+    const sc={};for(const[d,w]of r.ds)sc[d]=(sc[d]||0)+w;
+    const nx=rows[i+1]?Math.max(0,...rows[i+1].ds.map(x=>keyOf(x[0]))):1e9;
+    const c=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]),ok=c.find(d=>keyOf(d)>=prev&&keyOf(d)<=nx)||c.find(d=>keyOf(d)>=prev)||c[0];
+    if(!ok||c.length>1&&ok!==c[0])r.chk=true;
+    r.date=ok||(rows[i-1]&&rows[i-1].date)||'';if(!ok)r.chk=true;prev=r.date?keyOf(r.date):prev;
+  });
+  const tx=rows.filter(r=>r.date).map(r=>{if(r.chk)chk++;return{idx:r.idx,id:'',date:r.date,cr:r.cr,dr:r.cr?0:r.dr,content:r.content,ocr:r.chk?1:0};});
+  const H=head.replace(/\s+/g,' '),acct=(H.match(/S[ốoôồổ]\s*t[àa]i\s*kho[ảa]n\W{0,3}(\d{6,})/i)||H.match(/(?:Account\s*No|STK|Số TK)\W{0,3}(\d{6,})/i)||[])[1]||'';
+  return{tx,acct,own:(H.match(/(?:ĐKKD|GPĐKKD|CMND|MST)\W{0,3}(\d{9,13})/i)||[])[1]||'',tot,bank:guessBank(H)||guessBank(pages.map(p=>p.words.map(w=>w.s).join(' ')).join(' ')),ocr:true,chk};
 }
 function match(content,list,own){
   const C=' '+norm(content)+' ',set=new Set(C.trim().split(' ')),CN=C.replace(/ /g,'');
@@ -529,7 +700,7 @@ function build(){
   for(const t of sorted){
     const N=norm(t.content),NS=N.replace(/ /g,'');
     if(t.cr>0){
-      const m=mt(t,st.kh,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.cr,tkNo:tk,code:'',name:'',addr:'',mst:''};
+      const m=mt(t,st.kh,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.cr,chk:!!t.ocr,tkNo:tk,code:'',name:'',addr:'',mst:''};
       if(e.p&&e.s>m.s)Object.assign(r,nvFields(e.p),{tkCo:'141',reason:ldPick('thu','Thu hoàn ứng nhân viên',/HOAN UNG/),tag:e.s>=90?'ok':'maybe'});
       else if(m.p){Object.assign(r,{code:m.p.code,name:m.p.name,addr:m.p.addr,mst:m.p.mst,tkCo:'131',reason:ldPick('thu','Thu tiền khách hàng (không theo hóa đơn)',/KHACH HANG/),tag:m.s>=90?'ok':'maybe'});}
       else if(/NHAN LAI TU TAI KHOAN/.test(N)||/INTPD|INTERESTRUN|LAITIENGUI|TRALAITIENGUI/.test(NS))Object.assign(r,{tkCo:'515',reason:ldPick('thu','Thu lãi đầu tư tài chính',/LAI/),tag:'rule'});
@@ -541,7 +712,7 @@ function build(){
       thu.push(r);
     }
     if(t.dr>0){
-      const m=mt(t,st.ncc,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.dr,tkCo:tk,code:'',name:'',addr:'',mst:''};
+      const m=mt(t,st.ncc,st.own),e=matchNV(t.content,t.party||'',st.nv);let r={date:t.date,content:t.content,party:t.party||'',amount:t.dr,chk:!!t.ocr,tkCo:tk,code:'',name:'',addr:'',mst:''};
       if(e.p&&e.s>m.s)Object.assign(r,nvFields(e.p),/LUONG/.test(NS)?{tkNo:'334',reason:ldPick('chi','Chi khác',/LUONG/)}:{tkNo:'141',reason:ldPick('chi','Tạm ứng cho nhân viên',/TAM UNG/)},{tag:e.s>=90?'ok':'maybe'});
       else if(m.p)Object.assign(r,{code:m.p.code,name:m.p.name,addr:m.p.addr,mst:m.p.mst,tkNo:'331',reason:ldPick('chi','Trả tiền nhà cung cấp (không theo hóa đơn)',/NHA CUNG CAP/),tag:m.s>=90?'ok':'maybe'});
       else if(/LUONG/.test(NS))Object.assign(r,{tkNo:'334',reason:ldPick('chi','Chi khác',/LUONG/),tag:'rule'});
@@ -567,6 +738,7 @@ function build(){
 }
 /* ô Lý do: chỉ chọn trong danh mục Loại thu / chi */
 const ldSel=(k,i,v)=>{const l=ldList(k),bad=!l.includes(v);return`<select data-k="${k}" data-i="${i}" data-f="reason"${bad?' class="bad" title="Lý do không có trong danh mục Loại thu / chi"':''}>${bad?`<option value="${esc(v)}" selected>${esc(v||'— Chọn lý do —')}</option>`:''}${l.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;};
+const OCRB=' class="bad" title="Đọc từ ảnh, chưa chắc chắn: đối chiếu với sổ phụ"';
 const badLd=(k,r)=>!ldList(k).includes(r.reason);
 const badTk=v=>!!(D.tk.length&&v&&!st.tkSet.has(String(v).trim()));
 const TAG={ok:'Khớp',maybe:'Khớp tương đối',rule:'Theo quy tắc',none:'Chưa khớp'};
@@ -574,14 +746,15 @@ function render(){
   for(const k of ['thu','chi']){
     $('#t-'+k).innerHTML=st[k].map((r,i)=>{
       const f=(fld,sz,l)=>`<input data-k="${k}" data-i="${i}" data-f="${fld}" value="${esc(r[fld])}" size="${sz}"${l?` list="dl-${k}"`:''}${/^tk/.test(fld)?' list="dl-tk"'+(badTk(r[fld])?' class="bad" title="Tài khoản không có trong hệ thống tài khoản hạch toán"':''):''}>`;
-      return `<tr class="${r.tag==='ok'?'':'warn'}"><td>${i+1}</td><td>${r.date}</td><td>${f('so',8)}</td><td>${f('code',14,1)}</td><td class="nm" title="${esc(r.name)}">${r.nv&&r.name?'<span class="bd rule">NV</span> ':''}${esc(r.name)}</td><td>${ldSel(k,i,r.reason)}</td><td class="nm" title="${esc(r.content+(r.party?' — '+r.party:''))}">${esc(r.content)}</td><td>${f('tkNo',5)}</td><td>${f('tkCo',5)}</td><td class="num">${fmt(r.amount)}</td><td><span class="bd ${r.tag}">${TAG[r.tag]}</span></td></tr>`;
+      return `<tr class="${r.tag==='ok'?'':'warn'}"><td>${i+1}</td><td><input data-k="${k}" data-i="${i}" data-f="date" value="${esc(r.date)}" size="9"${r.chk?OCRB:''}></td><td>${f('so',8)}</td><td>${f('code',14,1)}</td><td class="nm" title="${esc(r.name)}">${r.nv&&r.name?'<span class="bd rule">NV</span> ':''}${esc(r.name)}</td><td>${ldSel(k,i,r.reason)}</td><td class="nm" title="${esc(r.content+(r.party?' — '+r.party:''))}">${esc(r.content)}</td><td>${f('tkNo',5)}</td><td>${f('tkCo',5)}</td><td class="num"><input class="num${r.chk?' bad':''}" data-k="${k}" data-i="${i}" data-f="amount" value="${fmt(r.amount)}" size="12"${r.chk?' title="Đọc từ ảnh, chưa chắc chắn: đối chiếu với sổ phụ"':''}></td><td><span class="bd ${r.tag}">${TAG[r.tag]}</span></td></tr>`;
     }).join('');
   }
   const sum=a=>a.reduce((s,r)=>s+r.amount,0),cnt=(a,t)=>a.filter(r=>r.tag===t).length;
   const S=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`;
-  const tx=st.tx,c=tx.reduce((s,t)=>s+t.cr,0),d=tx.reduce((s,t)=>s+t.dr,0);
+  const c=sum(st.thu),d=sum(st.chi);
   let chk='';
-  if(st.tot)chk=(c===st.tot.cr&&d===st.tot.dr)?S('Đối chiếu tổng sổ phụ','Khớp ✓'):S('Đối chiếu tổng sổ phụ','Lệch — kiểm tra lại');
+  if(st.tot)chk=(c===st.tot.cr&&d===st.tot.dr)?S('Đối chiếu tổng sổ phụ','Khớp ✓'):S('Đối chiếu tổng sổ phụ','Lệch: '+[c!==st.tot.cr&&'thu '+(c>st.tot.cr?'+':'')+fmt(c-st.tot.cr),d!==st.tot.dr&&'chi '+(d>st.tot.dr?'+':'')+fmt(d-st.tot.dr)].filter(Boolean).join(', '));
+  const nk=[...st.thu,...st.chi].filter(r=>r.chk).length;if(nk)chk+=S('Đọc từ ảnh, cần đối chiếu',nk+' dòng');
   const nb=[...st.thu,...st.chi].filter(r=>badTk(r.tkNo)||badTk(r.tkCo)).length;if(nb)chk+=S('TK không có trong hệ thống TK',nb+' dòng');
   const nl=st.thu.filter(r=>badLd('thu',r)).length+st.chi.filter(r=>badLd('chi',r)).length;if(nl)chk+=S('Lý do ngoài danh mục',nl+' dòng');
   $('#stats').innerHTML=S('Phiếu thu',st.thu.length+' • '+fmt(sum(st.thu)))+S('Phiếu chi',st.chi.length+' • '+fmt(sum(st.chi)))+S('Khớp chắc chắn (thu / chi)',cnt(st.thu,'ok')+' / '+cnt(st.chi,'ok'))+S('Cần xem lại (thu / chi)',(st.thu.length-cnt(st.thu,'ok'))+' / '+(st.chi.length-cnt(st.chi,'ok')))+chk;
@@ -959,7 +1132,7 @@ async function pickAcct(no,bank){
   await saveAccts(accts(st.co).concat([{no,bank:bank||'',tk:'1121'}]));renderAcctSel(no);
   return' Đã thêm tài khoản '+no+(bank?' ('+bank+')':'')+' vào danh sách tài khoản của công ty.';
 }
-const BANKS=[[/eximbank|ngân hàng tmcp xuất nhập khẩu/i,'Eximbank'],[/vietcombank|ngoại thương/i,'Vietcombank'],[/vietinbank|công thương/i,'VietinBank'],[/bidv|đầu tư và phát triển/i,'BIDV'],[/agribank|nông nghiệp và phát triển nông thôn/i,'Agribank'],[/techcombank|kỹ thương/i,'Techcombank'],[/\bmb\s?bank|ngân hàng tmcp quân đội|military commercial/i,'MB Bank'],[/vpbank|việt nam thịnh vượng/i,'VPBank'],[/acb\b|á châu/i,'ACB'],[/sacombank|sài gòn thương tín/i,'Sacombank'],[/tpbank|tiên phong/i,'TPBank'],[/hdbank/i,'HDBank'],[/shb\b|sài gòn - hà nội|sài gòn – hà nội/i,'SHB'],[/vib\b|quốc tế việt nam/i,'VIB'],[/msb\b|hàng hải/i,'MSB'],[/ocb\b|phương đông/i,'OCB'],[/seabank|đông nam á/i,'SeABank'],[/lpbank|lienvietpostbank|lộc phát/i,'LPBank']];
+const BANKS=[[/vietabank|viet a bank|ngân hàng tmcp việt á/i,'VietABank'],[/eximbank|ngân hàng tmcp xuất nhập khẩu/i,'Eximbank'],[/vietcombank|ngoại thương/i,'Vietcombank'],[/vietinbank|công thương/i,'VietinBank'],[/bidv|đầu tư và phát triển/i,'BIDV'],[/agribank|nông nghiệp và phát triển nông thôn/i,'Agribank'],[/techcombank|kỹ thương/i,'Techcombank'],[/\bmb\s?bank|ngân hàng tmcp quân đội|military commercial/i,'MB Bank'],[/vpbank|việt nam thịnh vượng/i,'VPBank'],[/acb\b|á châu/i,'ACB'],[/sacombank|sài gòn thương tín/i,'Sacombank'],[/tpbank|tiên phong/i,'TPBank'],[/hdbank/i,'HDBank'],[/shb\b|sài gòn - hà nội|sài gòn – hà nội/i,'SHB'],[/vib\b|quốc tế việt nam/i,'VIB'],[/msb\b|hàng hải/i,'MSB'],[/ocb\b|phương đông/i,'OCB'],[/seabank|đông nam á/i,'SeABank'],[/lpbank|lienvietpostbank|lộc phát/i,'LPBank']];
 const guessBank=t=>{t=String(t||'').normalize('NFC');for(const[re,n]of BANKS)if(re.test(t))return n;return'';};
 function meta(){const c=st.co,n=accts(c).length;$('#coName').textContent=c?c.name:'Chưa khai báo công ty';$('#coMeta').textContent=c?[c.mst&&'MST '+c.mst,n&&(n>1?n+' tài khoản ngân hàng':'TK '+accts(c)[0].no),n===1&&accts(c)[0].bank].filter(Boolean).join(' • '):'';}
 /* ===== Khung ứng dụng: chọn công ty, menu 4 phân hệ ===== */
@@ -993,7 +1166,7 @@ function renderPicker(){
 const coBy=c=>A.mode==='local'||!c.by?'':c.by===A.uid?'Do bạn thêm':(A.admin||A.all)?'Người thêm: '+(c.byName||'khác'):'Được giao';
 function pkInfo(){const c=S.docs['co_'+$('#pk-sel').value],cur=S.docs.cfg&&S.docs.cfg.cur;$('#pk-info').innerHTML=c?`<b>${esc(c.name)}</b>${c.id===cur?' · làm gần nhất':''}${coBy(c)?' · '+esc(coBy(c)):''}<br>${esc(c.mst?'MST '+c.mst:'Chưa có mã số thuế')}<br>${esc(accts(c).map(a=>a.no+(a.bank?' · '+a.bank:'')).join(' | ')||'Chưa khai báo tài khoản ngân hàng')}`:'';$('#pk-info').classList.toggle('hide',!c);}
 function pkGo(){const id=$('#pk-sel').value;if(!id||!S.docs['co_'+id])return;loadCompany(id);enterApp();}
-const dropHtml=(t,info)=>`<div class="drop" id="d-${t}"><div class="modes"><label><input type="radio" name="m-${t}" value="fill"> Điền vào dữ liệu đã có</label><label><input type="radio" name="m-${t}" value="new" checked> Tải mới dữ liệu</label></div><input type="file" accept="${t==='tx'?'.xls,.xlsx,.pdf':'.xls,.xlsx'}" data-w="${t}"${can('up')?'':' disabled'}><span>${esc(info||'')}</span></div>`;
+const dropHtml=(t,info)=>`<div class="drop" id="d-${t}"><div class="modes"><label><input type="radio" name="m-${t}" value="fill"> Điền vào dữ liệu đã có</label><label><input type="radio" name="m-${t}" value="new" checked> Tải mới dữ liệu</label></div><input type="file" accept="${t==='tx'?'.xls,.xlsx,.pdf,image/*':'.xls,.xlsx'}"${t==='tx'?' multiple':''} data-w="${t}"${can('up')?'':' disabled'}><span>${esc(info||'')}</span></div>`;
 const CATSUB={ld:'Lý do thu (phiếu thu tiền gửi) và lý do chi (ủy nhiệm chi) theo đúng danh sách trên phần mềm kế toán. Khi lập phiếu, ô Lý do chỉ được chọn trong danh mục này. Chưa tải file thì dùng danh sách mặc định của MISA ASP.',kh:'Mã, tên, địa chỉ, mã số thuế khách hàng (file Danh sách khách hàng xuất từ phần mềm kế toán). Dùng để nhận đối tượng trên phiếu thu.',ncc:'Mã, tên, địa chỉ, mã số thuế nhà cung cấp. Dùng để nhận đối tượng trên phiếu chi.',nv:'Mã, tên, phòng ban, chức danh, CMND / CCCD, số tài khoản, ngân hàng. Dùng để nhận các khoản tạm ứng, hoàn ứng, trả lương.',nvl:'Mã, tên, đơn vị tính, TK kho và đơn giá của vật tư hàng hóa. Đơn giá dùng để tính giá vốn khi lập LSX, PX.',dm:'Định mức nguyên vật liệu cho từng thành phẩm (file xuất từ phần mềm kế toán).',tk:'Hệ thống tài khoản của công ty (Số tài khoản, Tên tài khoản). Khi lập phiếu, ô TK Nợ / TK Có gợi ý theo danh sách này và cảnh báo tài khoản không có trong danh sách.',bh:'Sổ chi tiết bán hàng xuất từ phần mềm kế toán. Dùng để lập Lệnh sản xuất, Phiếu nhập kho, Phiếu xuất kho.'};
 function renderCat(t){
   $('#cat-h').textContent=TY[t][0];$('#cat-sub').textContent=CATSUB[t]||'';
@@ -1025,7 +1198,7 @@ function renderTx(listOnly){
     if(st.txAcct==null)st.txAcct=l.length===1?'0':'';
     $('#txAcct').innerHTML='<option value="">Tự nhận theo số tài khoản trên sổ phụ</option>'+l.map((a,i)=>`<option value="${i}">${esc(a.no+(a.bank?' — '+a.bank:'')+' ('+(a.tk||'1121')+')')}</option>`).join('');
     $('#txAcct').value=st.txAcct&&l[+st.txAcct]?st.txAcct:'';
-    $('#tx-drop').innerHTML=dropHtml('tx',st.tx.length?'Đang dùng: '+(st.txName||'sổ phụ')+' — '+st.tx.length+' giao dịch':'Chọn file sổ phụ (.xls, .xlsx, .pdf)');
+    $('#tx-drop').innerHTML=dropHtml('tx',st.tx.length?'Đang dùng: '+(st.txName||'sổ phụ')+' — '+st.tx.length+' giao dịch':'Chọn file sổ phụ (.xls, .xlsx, .pdf, ảnh .jpg / .png)');
   }
   const sel=$('#txAcct').value!==''?l[+$('#txAcct').value]:null;
   const recs=files().filter(x=>x.r.type==='tx'&&(!sel||acNo(x.r.acct)===acNo(sel.no)));
@@ -1128,14 +1301,16 @@ async function saveStatement(f,r,isPdf,mode){
   await sSet('st_'+cid+'_'+sid,rec);renderSaved();
 }
 async function onUpload(t,f){
-  if(!f)return;
+  if(!f)return;const fs=Array.isArray(f)?f:[f];f=fs[0];
   if(!can('up')){note('Bạn không có quyền tải dữ liệu lên.',1);return;}
   if(!st.co){note('Hãy chọn công ty trước.',1);return;}
   const sp=$('#d-'+t).querySelector('span'),mode=(document.querySelector('input[name="m-'+t+'"]:checked')||{value:'new'}).value;
   try{
     sp.textContent='Đang đọc '+f.name+'…';
     if(t==='tx'){
-      const isPdf=/\.pdf$/i.test(f.name),r=isPdf?await parsePdf(f):parseTx(await readAoa(f,null,1));
+      const isPdf=/\.pdf$/i.test(f.name),prog=m=>{sp.textContent=m+' (lần đầu cần tải bộ nhận dạng chữ, có thể mất 1–2 phút)';},
+        r=fs.length>1||isImg(f)?(fs.every(x=>isImg(x)||/\.pdf$/i.test(x.name))?await ocrFiles(fs,prog):(()=>{throw new Error('chỉ chọn nhiều file khi đó là các trang ảnh / PDF của cùng một sổ phụ.');})()):isPdf?await parsePdf(f,prog):parseTx(await readAoa(f,null,1));
+      if(fs.length>1)f={name:fs.map(x=>x.name).join(' + '),arrayBuffer:()=>fs[0].arrayBuffer(),type:fs[0].type};
       const sel=accts(st.co)[+($('#txAcct')||{}).value],selNo=($('#txAcct')||{}).value!==''&&sel?sel.no:'';
       if(!r.acct&&selNo){r.acct=selNo;if(!r.bank)r.bank=sel.bank;}
       const other=selNo&&r.acct&&acNo(r.acct)!==acNo(selNo);
@@ -1145,7 +1320,8 @@ async function onUpload(t,f){
       setDrop('tx',f.name+' — '+r.tx.length+' giao dịch trong file; đang dùng '+tx.length+' giao dịch',true);
       $('#go').disabled=false;txInfo();
       await saveStatement(f,r,isPdf,mode);
-      if(r.lost)note('Đã đọc '+r.tx.length+' giao dịch, nhưng '+r.lost+' giao dịch không tách được diễn giải vì file Excel này được chuyển từ PDF (diễn giải cả trang dồn vào một ô). Để có đủ diễn giải, anh/chị nên tải thẳng file PDF sổ phụ gốc.',1);
+      if(r.ocr)note('Đã đọc '+r.tx.length+' giao dịch từ bản scan / ảnh'+(r.acct?' (tài khoản '+r.acct+')':'')+'.'+addMsg+' Chữ đọc từ ảnh có thể sai: '+(r.chk?r.chk+' giao dịch có số tiền hoặc ngày chưa chắc chắn được tô đỏ trên phiếu. ':'')+'Khi lập phiếu, anh/chị đối chiếu tổng với sổ phụ, sửa trực tiếp số tiền, ngày, diễn giải nếu cần.',r.chk?1:0);
+      else if(r.lost)note('Đã đọc '+r.tx.length+' giao dịch, nhưng '+r.lost+' giao dịch không tách được diễn giải vì file Excel này được chuyển từ PDF (diễn giải cả trang dồn vào một ô). Để có đủ diễn giải, anh/chị nên tải thẳng file PDF sổ phụ gốc.',1);
       else note('Đã '+(mode==='fill'?'điền thêm vào':'tải mới')+' sổ phụ'+(r.acct?' tài khoản '+r.acct:'')+'.'+(other?' Lưu ý: số tài khoản trên sổ phụ khác tài khoản đang chọn, ứng dụng dùng số tài khoản trên sổ phụ.':'')+addMsg+' Vào "Nhập liệu → Lập phiếu thu / chi tiền gửi" để lập phiếu.');
       {const ix=accts(st.co).findIndex(a=>acNo(a.no)===acNo(r.acct));if(ix>=0)st.txAcct=String(ix);}
       if(CUR==='tx')renderTx();
@@ -1275,9 +1451,12 @@ document.addEventListener('change',async e=>{
     if(el.dataset.p){u.perm=u.perm||{};u.perm[el.dataset.p]=el.checked;}
     else{const c=el.dataset.c,l=new Set(u.cos||[]);el.checked?l.add(c):l.delete(c);u.cos=[...l];}
     return;}
-  if(el.dataset.w){await onUpload(el.dataset.w,el.files[0]);el.value='';return;}
+  if(el.dataset.w){await onUpload(el.dataset.w,el.dataset.w==='tx'&&el.files.length>1?[...el.files]:el.files[0]);el.value='';return;}
   if(el.dataset.f){
-    const r=st[el.dataset.k][+el.dataset.i],f=el.dataset.f;r[f]=el.value.trim();
+    const r=st[el.dataset.k][+el.dataset.i],f=el.dataset.f,v=el.value.trim();
+    if(f==='amount'){const n=Number(v.replace(/\D/g,''));if(!n){note('Số tiền phải lớn hơn 0.',1);render();return;}r.amount=n;r.chk=false;render();return;}
+    if(f==='date'){const d=ocrDate(v);if(!d){note('Ngày phải có dạng ngày/tháng/năm, VD 05/09/2025.',1);render();return;}r.date=d;r.chk=false;render();return;}
+    r[f]=v;
     if(f==='code'){const p=st.map[el.dataset.k][r.code];if(p){Object.assign(r,p.nv?nvFields(p):{name:p.name,addr:p.addr,mst:p.mst,nv:false,cmnd:'',acctNo:'',bankName:''});r.tag='ok';}else{Object.assign(r,{name:'',addr:'',mst:'',nv:false,cmnd:'',acctNo:'',bankName:''});r.tag='none';}}
     render();
   }
