@@ -124,12 +124,126 @@ main{margin:0 auto}
 .pka{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);justify-content:flex-end;align-items:center}
 @media(max-width:860px){.side{position:static;transform:none;padding:8px 10px}.side .cobox{align-items:flex-start;text-align:left;max-width:none;width:100%}.side .cobox .lk{justify-content:flex-start}.side .cobox .lnk{padding:2px 12px 0 0}.dd{min-width:220px}}
 .pka:empty{display:none}
+
+/* ===== Giao diện trau chuốt ===== */
+:root{--ac:#2563eb;--ac2:#1d4ed8;--nav:#0b1f3a;--nav2:#13386a;--bg:#f3f5f9;--bd:#e3e7ee;--sh:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.06);--sh2:0 10px 30px rgba(16,24,40,.12);--r:14px}
+:root[data-theme="dark"]{--ac:#5b9dff;--ac2:#3b82f6;--sh:0 1px 2px rgba(0,0,0,.3);--sh2:0 10px 30px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ac:#5b9dff;--ac2:#3b82f6;--sh:0 1px 2px rgba(0,0,0,.3);--sh2:0 10px 30px rgba(0,0,0,.4)}}
+body{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+/* thanh menu */
+.side{background:linear-gradient(90deg,var(--nav),var(--nav2));padding:10px 24px;box-shadow:0 2px 14px rgba(11,31,58,.25)}
+.logo{background:linear-gradient(135deg,#60a5fa,#2563eb 60%,#1e40af);box-shadow:0 4px 12px rgba(37,99,235,.45),inset 0 1px 0 rgba(255,255,255,.3);border-radius:10px;font-size:13px}
+.side .brand b{font-size:15.5px;letter-spacing:.1px}
+.snav{gap:4px;margin-left:10px}
+.snav .sgh{display:inline-flex!important;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;color:#c9d8ee;transition:background .15s,color .15s}
+.snav .sgh:hover,.sg.open .sgh{color:#fff}
+.sg.on .sgh,.snav .sgh.mb.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 -2px 0 #60a5fa}
+.dd{border-radius:12px;padding:6px;box-shadow:var(--sh2);animation:ddin .14s ease-out}
+@keyframes ddin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.dd .mb{display:flex!important;align-items:center;gap:10px;border-radius:8px;font-weight:500}
+.dd .mb .ic{color:var(--mut)}.dd .mb.on .ic,.dd .mb:hover .ic{color:var(--ac)}
+.side .cobox{flex-direction:row;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:7px 12px}
+.side .cobox .cav{width:34px;height:34px;flex:none;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff}
+.side .cobox .cot{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.side .cobox b{font-size:13px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .cobox span{font-size:11px;opacity:.75}
+.side .cobox .lk{justify-content:flex-start}.side .cobox .lnk{padding:2px 12px 0 0;color:#93c5fd;text-decoration:none;font-size:11.5px}.side .cobox .lnk:hover{color:#fff;text-decoration:underline}
+/* tiêu đề trang */
+.top{background:transparent;border:0;max-width:1280px;width:100%;margin:0 auto;padding:22px 20px 6px}
+.top .tt{display:flex;align-items:center;gap:12px}
+.top .pic{width:42px;height:42px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,var(--card));color:var(--ac);display:flex;align-items:center;justify-content:center}
+.top .pic .ic{width:22px;height:22px}
+.top small{text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:10.5px}
+.top h1{font-size:21px;font-weight:700;letter-spacing:-.2px}
+.who{background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:5px 12px;box-shadow:var(--sh)}
+main{padding-top:10px}
+/* thẻ */
+.card{border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:20px 22px}
+.card h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sub{font-size:13px;line-height:1.55}
+#msg{border-radius:12px;padding:10px 14px 10px 40px;position:relative;box-shadow:var(--sh);border-left:4px solid var(--ac);background:var(--card)}
+#msg::before{content:"i";position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:var(--ac);color:#fff;font:700 12px/18px Georgia,serif;text-align:center}
+#msg.er{border-left-color:var(--er)}#msg.er::before{content:"!";background:var(--er);font-family:inherit}
+/* nút */
+button{border-radius:9px;padding:8px 16px;transition:background .15s,box-shadow .15s,transform .05s,border-color .15s}
+button:not(.sec):not(.tab):not(.mb):not(.lnk):not(.sgh):not(.coc){background:linear-gradient(180deg,var(--ac),var(--ac2));box-shadow:0 1px 2px rgba(16,24,40,.1),0 2px 6px color-mix(in srgb,var(--ac) 30%,transparent)}
+button:not(.sec):not(.tab):not(.mb):not(.lnk):not(.sgh):not(.coc):hover:not(:disabled){box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 40%,transparent)}
+button:active:not(:disabled){transform:translateY(1px)}
+button.sec{background:var(--card);border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}button.sec:hover:not(:disabled){background:color-mix(in srgb,var(--ac) 8%,var(--card));border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 35%,transparent);outline-offset:1px}
+input[type=text],input[type=password],input[type=email],input:not([type]),input[type=number],select{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 9px;transition:border-color .15s,box-shadow .15s}
+input:not([type=radio]):not([type=checkbox]):not([type=file]):focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 15%,transparent);outline:none}
+#cat-q{padding-left:32px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 9px 50%/16px}
+/* ô tải file */
+.drop{border:2px dashed color-mix(in srgb,var(--ac) 30%,var(--bd));border-radius:12px;padding:16px 18px 16px 70px;position:relative;background:color-mix(in srgb,var(--ac) 3%,var(--card));transition:border-color .15s,background .15s}
+.drop::before{content:"";position:absolute;left:18px;top:18px;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,var(--card)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4m-5 5 5-5 5 5M4 20h16'/%3E%3C/svg%3E") no-repeat 50%/20px}
+.drop:hover,.drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 7%,var(--card))}
+.drop.done{border-style:solid;border-color:color-mix(in srgb,var(--ok) 55%,var(--bd));background:color-mix(in srgb,var(--okb) 60%,var(--card))}
+.drop.done::before{background:var(--okb) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318794e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") no-repeat 50%/20px}
+.drop .modes{flex-direction:row;gap:18px}
+.drop input[type=file]{font-size:13px;color:var(--mut)}
+.drop input[type=file]::file-selector-button{font:600 13px/1 inherit;font-family:inherit;margin-right:10px;padding:8px 14px;border-radius:8px;border:1px solid var(--ac);background:var(--card);color:var(--ac);cursor:pointer}
+.drop input[type=file]::file-selector-button:hover{background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+.drop span{font-size:12.5px}
+.drop .dh{font-size:12px;color:var(--mut)}
+/* chỉ số */
+.stats{gap:12px}
+.stat{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px 10px 16px;min-width:170px;box-shadow:var(--sh);overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac)}
+.stat small{font-size:11.5px;font-weight:500}.stat b{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.stat.in::before{background:#16a34a}.stat.out::before{background:#ea580c}.stat.ok::before{background:var(--ok)}.stat.wn::before{background:#f59e0b}.stat.er::before{background:var(--er)}
+.stat.ok b{color:var(--ok)}.stat.er b{color:var(--er)}
+/* bảng */
+.wrap{border-radius:12px;border-color:var(--bd)}
+th{background:color-mix(in srgb,var(--bg) 70%,var(--card));font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;padding:9px 8px;border-bottom:1px solid var(--bd)}
+td{padding:6px 8px}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 45%,transparent)}
+tbody tr:hover td{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+tr.warn td{background:color-mix(in srgb,var(--wnb) 50%,transparent)!important}
+td input,td select{padding:4px 7px;border-radius:6px}
+.bd{padding:2px 9px 2px 8px;display:inline-flex;align-items:center;gap:5px}.bd::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.tab{border-radius:9px}.tab.on{background:linear-gradient(180deg,var(--ac),var(--ac2));box-shadow:0 2px 8px color-mix(in srgb,var(--ac) 35%,transparent)}
+/* hướng dẫn */
+.step{border-radius:12px;box-shadow:var(--sh);background:var(--card);transition:border-color .15s}.step:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
+.step .no{background:linear-gradient(135deg,#60a5fa,#2563eb);box-shadow:0 3px 8px rgba(37,99,235,.35)}
+/* đăng nhập, chọn công ty */
+.gate{background:radial-gradient(1200px 600px at 10% 0%,#1e4f99 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#2563eb 0%,transparent 55%),linear-gradient(135deg,#0b1f3a,#123a6b)}
+.gsplit{display:flex;align-items:stretch;gap:0;width:100%;max-width:980px;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.gsplit .gbox{border-radius:0;box-shadow:none;max-width:none;flex:1;padding:32px}
+.hero{flex:0 0 400px;padding:36px 34px;color:#dbe7fb;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border-right:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:18px}
+.hero .brand b{color:#fff;font-size:19px}.hero .brand small{color:#b7c9e6;opacity:1}
+.hero h3{margin:8px 0 0;color:#fff;font-size:22px;line-height:1.3;font-weight:700}
+.hero ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:13px}
+.hero li{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.45}
+.hero li .ic{width:30px;height:30px;padding:6px;border-radius:9px;background:rgba(255,255,255,.12);color:#93c5fd;stroke-width:2}
+.hero li b{display:block;color:#fff;font-size:14px}
+.hero .ft{margin-top:auto;font-size:11.5px;opacity:.6}
+.gbox .brand.big{margin-bottom:10px}
+.pk select{border-radius:10px}.pki{border-radius:10px;background:color-mix(in srgb,var(--bg) 60%,var(--card))}
+td input[data-f=date]{min-width:100px}td input[data-f=so]{min-width:84px}td input[data-f=amount]{min-width:118px;text-align:right}td input[data-f^=tk]{min-width:64px}
+@media(max-width:860px){.hero{display:none}.gsplit{max-width:520px}.gsplit .gbox{padding:22px}}
+@media(max-width:860px){.side{padding:8px 12px}.side .cobox b{max-width:none;white-space:normal}.top{padding:16px 12px 4px}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 </head>
 <body>
-<div id="gate" class="gate hide"><div class="gbox"><div class="brand big"><span class="logo">KT</span><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → Phiếu thu / chi, LSX, PN, PX</small></div></div><div id="gate-in"></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cat" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol><symbol id="i-in" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-rp" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 17h.01"/></symbol><symbol id="i-kh" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.4M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/></symbol><symbol id="i-ncc" viewBox="0 0 24 24"><path d="M2 5h12v11H2zM14 9h4l4 4v3h-8M6 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM18 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></symbol><symbol id="i-nv" viewBox="0 0 24 24"><path d="M19 21v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V21M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></symbol><symbol id="i-nvl" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol><symbol id="i-dm" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5zM2 16l10 5 10-5M2 12l10 5 10-5"/></symbol><symbol id="i-ac" viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M2 21h20M12 3l9 5H3z"/></symbol><symbol id="i-tk" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></symbol><symbol id="i-ld" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></symbol><symbol id="i-tx" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></symbol><symbol id="i-bh" viewBox="0 0 24 24"><path d="M3 3h2l2.4 12h11.2L21 7H6M9 20h.01M18 20h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22zM9 7h6M9 11h6M9 15h4"/></symbol><symbol id="i-prod" viewBox="0 0 24 24"><path d="M2 21V10l6 4v-4l6 4V5h8v16zM2 21h20"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol><symbol id="i-files" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></symbol><symbol id="i-co" viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16M2 21h20M9 9h1.5m3 0H15M9 13h1.5m3 0H15M9 17h1.5m3 0H15"/></symbol><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol><symbol id="i-xl" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol></svg>
+<div id="gate" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><span class="logo">KT</span><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
+<h3>Lập phiếu thu, chi tiền gửi từ sổ phụ chỉ trong vài phút</h3>
+<ul><li><svg class="ic"><use href="#i-scan"/></svg><div><b>Đọc mọi loại sổ phụ</b>Excel, PDF, bản scan và ảnh chụp của nhiều ngân hàng</div></li>
+<li><svg class="ic"><use href="#i-link"/></svg><div><b>Tự ghép đối tượng</b>Khách hàng, nhà cung cấp, nhân viên, kể cả tên không dấu, viết tắt</div></li>
+<li><svg class="ic"><use href="#i-xl"/></svg><div><b>Xuất file import</b>Phiếu thu, ủy nhiệm chi, LSX, PN, PX đúng mẫu phần mềm kế toán</div></li>
+<li><svg class="ic"><use href="#i-lock"/></svg><div><b>Phân quyền theo công ty</b>Nhiều người cùng làm, mỗi người chỉ thấy công ty được giao</div></li></ul>
+<div class="ft">DTTH · Ứng dụng kế toán tiền gửi cho doanh nghiệp</div></div><div class="gbox"><div class="brand big"><span class="logo">KT</span><div><b>Đăng nhập</b><small>Chào mừng anh/chị quay lại Kế Toán Tiền Gửi</small></div></div><div id="gate-in"></div></div></div></div>
 
-<div id="picker" class="gate hide"><div class="gbox pk">
+<div id="picker" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><span class="logo">KT</span><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
+<h3>Lập phiếu thu, chi tiền gửi từ sổ phụ chỉ trong vài phút</h3>
+<ul><li><svg class="ic"><use href="#i-scan"/></svg><div><b>Đọc mọi loại sổ phụ</b>Excel, PDF, bản scan và ảnh chụp của nhiều ngân hàng</div></li>
+<li><svg class="ic"><use href="#i-link"/></svg><div><b>Tự ghép đối tượng</b>Khách hàng, nhà cung cấp, nhân viên, kể cả tên không dấu, viết tắt</div></li>
+<li><svg class="ic"><use href="#i-xl"/></svg><div><b>Xuất file import</b>Phiếu thu, ủy nhiệm chi, LSX, PN, PX đúng mẫu phần mềm kế toán</div></li>
+<li><svg class="ic"><use href="#i-lock"/></svg><div><b>Phân quyền theo công ty</b>Nhiều người cùng làm, mỗi người chỉ thấy công ty được giao</div></li></ul>
+<div class="ft">DTTH · Ứng dụng kế toán tiền gửi cho doanh nghiệp</div></div><div class="gbox pk">
 <div class="brand big"><span class="logo">KT</span><div><b>Chọn công ty làm việc</b><small id="pk-who"></small></div></div>
 <div class="login">
 <label>Tìm công ty (tên, mã số thuế, số tài khoản)<input id="pk-q" placeholder="Gõ để lọc danh sách…" autocomplete="off"></label>
@@ -139,7 +253,7 @@ main{margin:0 auto}
 <p class="msg" id="pk-msg"></p>
 </div>
 <div class="acts pka" id="pk-auth"></div>
-</div></div>
+</div></div></div>
 
 <div id="app" class="shell hide">
 <header class="side" id="side">
@@ -166,10 +280,10 @@ main{margin:0 auto}
 </div></div>
 <div class="sg"><button class="sgh mb" data-v="help">Hướng dẫn</button></div>
 </nav>
-<div class="cobox" title="Công ty đang làm việc"><b id="coName">Chưa chọn công ty</b><span id="coMeta"></span><div class="lk"><button class="lnk" id="b-sw">Đổi công ty</button><button class="lnk" id="b-edit">Sửa thông tin</button></div></div>
+<div class="cobox" title="Công ty đang làm việc"><span class="cav"><svg class="ic"><use href="#i-co"/></svg></span><div class="cot"><b id="coName">Chưa chọn công ty</b><span id="coMeta"></span><div class="lk"><button class="lnk" id="b-sw">Đổi công ty</button><button class="lnk" id="b-edit">Sửa thông tin</button></div></div></div>
 </header>
 <div class="mainc">
-<header class="top"><button class="sec sm hide" id="b-menu"></button><div class="tt"><small id="crumb"></small><h1 id="ptitle"></h1></div><div class="acts" id="auth"></div></header>
+<header class="top"><button class="sec sm hide" id="b-menu"></button><div class="tt"><span class="pic" id="pic"></span><div><small id="crumb"></small><h1 id="ptitle"></h1></div></div><div class="acts" id="auth"></div></header>
 <main>
 <p class="msg" id="msg"></p><p class="sync" id="sync" hidden></p>
 
@@ -251,7 +365,7 @@ main{margin:0 auto}
 <div class="view" id="v-help"><section class="card help">
 <p class="sub">Làm lần lượt theo các bước dưới đây. Bấm nút <b>Mở</b> ở mỗi bước để đi tới đúng màn hình.</p>
 <div class="steps">
-<div class="step"><span class="no">1</span><div><h3>Đăng nhập và chọn công ty</h3><p>Đăng nhập bằng email và mật khẩu do Admin cấp (lần đầu: mở email mời để tự đặt mật khẩu). Sau khi đăng nhập, màn hình <b>Chọn công ty làm việc</b> hiện ra: bấm vào công ty cần làm. Người có quyền bấm <b>+ Thêm công ty</b> để khai báo tên, mã số thuế, tài khoản ngân hàng và tiền tố số phiếu. Muốn đổi công ty, bấm <b>Đổi công ty</b> ở thanh bên trái.</p></div></div>
+<div class="step"><span class="no">1</span><div><h3>Đăng nhập và chọn công ty</h3><p>Đăng nhập bằng email và mật khẩu do Admin cấp (lần đầu: mở email mời để tự đặt mật khẩu). Sau khi đăng nhập, màn hình <b>Chọn công ty làm việc</b> hiện ra: bấm vào công ty cần làm. Người có quyền bấm <b>+ Thêm công ty</b> để khai báo tên, mã số thuế, tài khoản ngân hàng và tiền tố số phiếu. Muốn đổi công ty, bấm <b>Đổi công ty</b> ở góc phải thanh menu.</p></div></div>
 <div class="step"><span class="no">2</span><div><h3>Danh mục: khách hàng, nhà cung cấp, nhân viên</h3><p>Vào <b>Danh mục</b>, chọn từng loại rồi tải file Excel. Chọn cách nạp trước khi chọn file: <i>Điền vào dữ liệu đã có</i> (thêm mới, cập nhật mã trùng) hoặc <i>Tải mới dữ liệu</i> (thay toàn bộ). Bảng bên dưới cho xem và tìm dữ liệu đang dùng. Có nút <i>Tải file mẫu</i> và <i>Tải dữ liệu hiện có</i>.</p><button class="sec sm" data-v="cat-kh">Mở Khách hàng</button> <button class="sec sm" data-v="cat-ncc">Mở Nhà cung cấp</button> <button class="sec sm" data-v="cat-nv">Mở Nhân viên</button></div></div>
 <div class="step"><span class="no">3</span><div><h3>Danh mục: tài khoản ngân hàng, tài khoản hạch toán, loại thu / chi</h3><p><b>Tài khoản ngân hàng</b>: nhập hoặc tải danh sách số tài khoản, ngân hàng và TK kế toán (1121, 11211...). <b>Tài khoản hạch toán</b>: tải hệ thống tài khoản của công ty; khi lập phiếu, ô TK Nợ / TK Có gợi ý theo danh sách này và dòng dùng tài khoản không có trong danh sách sẽ được cảnh báo. <b>Loại thu / chi</b>: danh sách lý do thu, lý do chi theo phần mềm kế toán (mặc định theo MISA ASP); ô Lý do trên phiếu chỉ được chọn trong danh sách này.</p><button class="sec sm" data-v="ac">Mở Tài khoản ngân hàng</button> <button class="sec sm" data-v="cat-tk">Mở Tài khoản hạch toán</button> <button class="sec sm" data-v="cat-ld">Mở Loại thu / chi</button></div></div>
 <div class="step"><span class="no">4</span><div><h3>Danh mục: vật tư hàng hóa và định mức (nếu lập LSX)</h3><p>Tải <b>Vật tư hàng hóa</b> (Mã, Tên, Đơn vị tính, TK kho, Đơn giá) và <b>Định mức nguyên vật liệu</b> (file xuất từ phần mềm kế toán).</p><button class="sec sm" data-v="cat-nvl">Mở Vật tư hàng hóa</button> <button class="sec sm" data-v="cat-dm">Mở Định mức</button></div></div>
@@ -778,7 +892,7 @@ function render(){
     }).join('');
   }
   const sum=a=>a.reduce((s,r)=>s+r.amount,0),cnt=(a,t)=>a.filter(r=>r.tag===t).length;
-  const S=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+  const S=(l,v)=>{const t=/^Phiếu thu/.test(l)?'in':/^Phiếu chi/.test(l)?'out':/^Khớp chắc/.test(l)?'ok':/^Cần xem/.test(l)?'wn':/^Đối chiếu/.test(l)?(/^Khớp/.test(v)?'ok':'er'):'er';return`<div class="stat ${t}"><small>${l}</small><b>${v}</b></div>`;};
   const c=sum(st.thu),d=sum(st.chi);
   let chk='';
   if(st.tot)chk=(c===st.tot.cr&&d===st.tot.dr)?S('Đối chiếu tổng sổ phụ','Khớp ✓'):S('Đối chiếu tổng sổ phụ','Lệch: '+[c!==st.tot.cr&&'thu '+(c>st.tot.cr?'+':'')+fmt(c-st.tot.cr),d!==st.tot.dr&&'chi '+(d>st.tot.dr?'+':'')+fmt(d-st.tot.dr)].filter(Boolean).join(', '));
@@ -1166,6 +1280,15 @@ function meta(){const c=st.co,n=accts(c).length;$('#coName').textContent=c?c.nam
 /* ===== Khung ứng dụng: chọn công ty, menu 4 phân hệ ===== */
 const VW={'cat-kh':['Danh mục','Khách hàng'],'cat-ncc':['Danh mục','Nhà cung cấp'],'cat-nv':['Danh mục','Nhân viên'],'cat-nvl':['Danh mục','Vật tư hàng hóa'],'cat-dm':['Danh mục','Định mức nguyên vật liệu'],ac:['Danh mục','Tài khoản ngân hàng'],'cat-tk':['Danh mục','Tài khoản hạch toán'],'cat-ld':['Danh mục','Loại thu / chi'],tx:['Nhập liệu','Sổ phụ ngân hàng'],'cat-bh':['Nhập liệu','Báo cáo bán hàng'],bank:['Nhập liệu','Lập phiếu thu / chi tiền gửi'],prod:['Nhập liệu','Lập LSX, PN, PX'],rp:['Báo cáo','Kết quả đã lập'],files:['Báo cáo','File đã tải lên'],help:['Hướng dẫn','Hướng dẫn sử dụng từng bước']};
 let CUR='cat-kh';
+const ICO={'cat-kh':'kh','cat-ncc':'ncc','cat-nv':'nv','cat-nvl':'nvl','cat-dm':'dm',ac:'ac','cat-tk':'tk','cat-ld':'ld',tx:'tx','cat-bh':'bh',bank:'bank',prod:'prod',rp:'dl',files:'files',help:'help'};
+const icon=k=>'<svg class="ic"><use href="#i-'+k+'"/></svg>';
+(function decorate(){document.querySelectorAll('.snav .sg').forEach((g,i)=>{const h=g.querySelector('.sgh');h.insertAdjacentHTML('afterbegin',icon(['cat','in','rp','help'][i]||'cat'));});
+  document.querySelectorAll('.dd .mb[data-v]').forEach(b=>{if(ICO[b.dataset.v])b.insertAdjacentHTML('afterbegin',icon(ICO[b.dataset.v]));});})();
+/* kéo thả file vào ô tải lên */
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('.drop');if(d&&d.querySelector('input[type=file]:not(:disabled)')){e.preventDefault();d.classList.add('over');}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('.drop');if(d)d.classList.remove('over');});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('over');const i=d.querySelector('input[type=file]:not(:disabled)');if(!i||!e.dataTransfer.files.length)return;
+  const dt=new DataTransfer();[...e.dataTransfer.files].slice(0,i.multiple?50:1).forEach(f=>dt.items.add(f));i.files=dt.files;i.dispatchEvent(new Event('change',{bubbles:true}));});
 function showView(v){
   if(v==='cat')v='cat-kh';if(!VW[v])v='cat-kh';
   if((v==='bank'||v==='prod')&&!can(v))v='cat-kh';
@@ -1173,7 +1296,7 @@ function showView(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
   document.querySelectorAll('.snav .mb').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
   document.querySelectorAll('.snav .sg').forEach(g=>{g.classList.remove('open');g.classList.toggle('on',!!g.querySelector('.dd .mb.on'));});
-  $('#crumb').textContent=VW[v][0];$('#ptitle').textContent=VW[v][1];document.title=VW[v][1]+' · '+(st.co?st.co.name:'Kế Toán Tiền Gửi');
+  $('#pic').innerHTML=icon(ICO[v]||(v.startsWith('cat-')?'cat':'cat'));$('#crumb').textContent=VW[v][0];$('#ptitle').textContent=VW[v][1];document.title=VW[v][1]+' · '+(st.co?st.co.name:'Kế Toán Tiền Gửi');
   if(v.startsWith('cat-')){$('#cat-q').value='';renderCat(v.slice(4));}
   else if(v==='ac')renderAc();else if(v==='tx')renderTx();else if(v==='rp')renderRp();else if(v==='prod')prodStatus();else if(v==='files')renderSaved();else if(v==='bank'){txInfo();if(st.thu.length||st.chi.length)render();}
   $('#side').classList.remove('open');scrollTo(0,0);
@@ -1194,7 +1317,7 @@ function renderPicker(){
 const coBy=c=>A.mode==='local'||!c.by?'':c.by===A.uid?'Do bạn thêm':(A.admin||A.all)?'Người thêm: '+(c.byName||'khác'):'Được giao';
 function pkInfo(){const c=S.docs['co_'+$('#pk-sel').value],cur=S.docs.cfg&&S.docs.cfg.cur;$('#pk-info').innerHTML=c?`<b>${esc(c.name)}</b>${c.id===cur?' · làm gần nhất':''}${coBy(c)?' · '+esc(coBy(c)):''}<br>${esc(c.mst?'MST '+c.mst:'Chưa có mã số thuế')}<br>${esc(accts(c).map(a=>a.no+(a.bank?' · '+a.bank:'')).join(' | ')||'Chưa khai báo tài khoản ngân hàng')}`:'';$('#pk-info').classList.toggle('hide',!c);}
 function pkGo(){const id=$('#pk-sel').value;if(!id||!S.docs['co_'+id])return;loadCompany(id);enterApp();}
-const dropHtml=(t,info)=>`<div class="drop" id="d-${t}"><div class="modes"><label><input type="radio" name="m-${t}" value="fill"> Điền vào dữ liệu đã có</label><label><input type="radio" name="m-${t}" value="new" checked> Tải mới dữ liệu</label></div><input type="file" accept="${t==='tx'?'.xls,.xlsx,.pdf,image/*':'.xls,.xlsx'}"${t==='tx'?' multiple':''} data-w="${t}"${can('up')?'':' disabled'}><span>${esc(info||'')}</span></div>`;
+const dropHtml=(t,info)=>`<div class="drop" id="d-${t}"><div class="modes"><label><input type="radio" name="m-${t}" value="fill"> Điền vào dữ liệu đã có</label><label><input type="radio" name="m-${t}" value="new" checked> Tải mới dữ liệu</label></div><input type="file" accept="${t==='tx'?'.xls,.xlsx,.pdf,image/*':'.xls,.xlsx'}"${t==='tx'?' multiple':''} data-w="${t}"${can('up')?'':' disabled'}><small class="dh">hoặc kéo thả file vào khung này</small><span>${esc(info||'')}</span></div>`;
 const CATSUB={ld:'Lý do thu (phiếu thu tiền gửi) và lý do chi (ủy nhiệm chi) theo đúng danh sách trên phần mềm kế toán. Khi lập phiếu, ô Lý do chỉ được chọn trong danh mục này. Chưa tải file thì dùng danh sách mặc định của MISA ASP.',kh:'Mã, tên, địa chỉ, mã số thuế khách hàng (file Danh sách khách hàng xuất từ phần mềm kế toán). Dùng để nhận đối tượng trên phiếu thu.',ncc:'Mã, tên, địa chỉ, mã số thuế nhà cung cấp. Dùng để nhận đối tượng trên phiếu chi.',nv:'Mã, tên, phòng ban, chức danh, CMND / CCCD, số tài khoản, ngân hàng. Dùng để nhận các khoản tạm ứng, hoàn ứng, trả lương.',nvl:'Mã, tên, đơn vị tính, TK kho và đơn giá của vật tư hàng hóa. Đơn giá dùng để tính giá vốn khi lập LSX, PX.',dm:'Định mức nguyên vật liệu cho từng thành phẩm (file xuất từ phần mềm kế toán).',tk:'Hệ thống tài khoản của công ty (Số tài khoản, Tên tài khoản). Khi lập phiếu, ô TK Nợ / TK Có gợi ý theo danh sách này và cảnh báo tài khoản không có trong danh sách.',bh:'Sổ chi tiết bán hàng xuất từ phần mềm kế toán. Dùng để lập Lệnh sản xuất, Phiếu nhập kho, Phiếu xuất kho.'};
 function renderCat(t){
   $('#cat-h').textContent=TY[t][0];$('#cat-sub').textContent=CATSUB[t]||'';
