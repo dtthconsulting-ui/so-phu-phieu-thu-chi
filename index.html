@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sổ phụ ngân hàng → Phiếu thu / chi tiền gửi</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Công cụ kế toán: tải danh sách khách hàng, nhà cung cấp và sổ phụ ngân hàng, tự động đối chiếu nội dung giao dịch để lập Phiếu thu tiền gửi và Phiếu chi tiền gửi (Ủy nhiệm chi), lập Lệnh sản xuất, Phiếu nhập kho, Phiếu xuất kho rồi xuất ra Excel để nhập vào phần mềm kế toán như ASP hoặc MISA. Giao diện bảng sáng, có thể sửa từng dòng.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -224,27 +224,29 @@ td input,td select{padding:4px 7px;border-radius:6px}
 td input[data-f=date]{min-width:100px}td input[data-f=so]{min-width:84px}td input[data-f=amount]{min-width:118px;text-align:right}td input[data-f^=tk]{min-width:64px}
 @media(max-width:860px){.hero{display:none}.gsplit{max-width:520px}.gsplit .gbox{padding:22px}}
 @media(max-width:860px){.side{padding:8px 12px}.side .cobox b{max-width:none;white-space:normal}.top{padding:16px 12px 4px}}
+/* logo DTTH */
+img.logo.dtth{display:block;object-fit:cover;background:#1565c0;padding:0;border-radius:10px;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.25)}.brand img.logo.dtth{width:40px;height:40px}.brand.big img.logo.dtth{width:56px;height:56px;border-radius:14px}.side .brand img.logo.dtth{width:40px;height:40px}.hero .brand img.logo.dtth.full{width:112px;height:112px;border-radius:18px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cat" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol><symbol id="i-in" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-rp" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 17h.01"/></symbol><symbol id="i-kh" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.4M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/></symbol><symbol id="i-ncc" viewBox="0 0 24 24"><path d="M2 5h12v11H2zM14 9h4l4 4v3h-8M6 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM18 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></symbol><symbol id="i-nv" viewBox="0 0 24 24"><path d="M19 21v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V21M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></symbol><symbol id="i-nvl" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol><symbol id="i-dm" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5zM2 16l10 5 10-5M2 12l10 5 10-5"/></symbol><symbol id="i-ac" viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M2 21h20M12 3l9 5H3z"/></symbol><symbol id="i-tk" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></symbol><symbol id="i-ld" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></symbol><symbol id="i-tx" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></symbol><symbol id="i-bh" viewBox="0 0 24 24"><path d="M3 3h2l2.4 12h11.2L21 7H6M9 20h.01M18 20h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22zM9 7h6M9 11h6M9 15h4"/></symbol><symbol id="i-prod" viewBox="0 0 24 24"><path d="M2 21V10l6 4v-4l6 4V5h8v16zM2 21h20"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol><symbol id="i-files" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></symbol><symbol id="i-co" viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16M2 21h20M9 9h1.5m3 0H15M9 13h1.5m3 0H15M9 17h1.5m3 0H15"/></symbol><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol><symbol id="i-xl" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol></svg>
-<div id="gate" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><span class="logo">KT</span><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
+<div id="gate" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><img class="logo dtth full" src="logo.jpg" alt="Đại lý thuế DTTH"><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
 <h3>Lập phiếu thu, chi tiền gửi từ sổ phụ chỉ trong vài phút</h3>
 <ul><li><svg class="ic"><use href="#i-scan"/></svg><div><b>Đọc mọi loại sổ phụ</b>Excel, PDF, bản scan và ảnh chụp của nhiều ngân hàng</div></li>
 <li><svg class="ic"><use href="#i-link"/></svg><div><b>Tự ghép đối tượng</b>Khách hàng, nhà cung cấp, nhân viên, kể cả tên không dấu, viết tắt</div></li>
 <li><svg class="ic"><use href="#i-xl"/></svg><div><b>Xuất file import</b>Phiếu thu, ủy nhiệm chi, LSX, PN, PX đúng mẫu phần mềm kế toán</div></li>
 <li><svg class="ic"><use href="#i-lock"/></svg><div><b>Phân quyền theo công ty</b>Nhiều người cùng làm, mỗi người chỉ thấy công ty được giao</div></li></ul>
-<div class="ft">DTTH · Ứng dụng kế toán tiền gửi cho doanh nghiệp</div></div><div class="gbox"><div class="brand big"><span class="logo">KT</span><div><b>Đăng nhập</b><small>Chào mừng anh/chị quay lại Kế Toán Tiền Gửi</small></div></div><div id="gate-in"></div></div></div></div>
+<div class="ft">DTTH · Ứng dụng kế toán tiền gửi cho doanh nghiệp</div></div><div class="gbox"><div class="brand big"><img class="logo dtth" src="logo-mark.png" alt="Đại lý thuế DTTH"><div><b>Đăng nhập</b><small>Chào mừng anh/chị quay lại Kế Toán Tiền Gửi</small></div></div><div id="gate-in"></div></div></div></div>
 
-<div id="picker" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><span class="logo">KT</span><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
+<div id="picker" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><img class="logo dtth full" src="logo.jpg" alt="Đại lý thuế DTTH"><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
 <h3>Lập phiếu thu, chi tiền gửi từ sổ phụ chỉ trong vài phút</h3>
 <ul><li><svg class="ic"><use href="#i-scan"/></svg><div><b>Đọc mọi loại sổ phụ</b>Excel, PDF, bản scan và ảnh chụp của nhiều ngân hàng</div></li>
 <li><svg class="ic"><use href="#i-link"/></svg><div><b>Tự ghép đối tượng</b>Khách hàng, nhà cung cấp, nhân viên, kể cả tên không dấu, viết tắt</div></li>
 <li><svg class="ic"><use href="#i-xl"/></svg><div><b>Xuất file import</b>Phiếu thu, ủy nhiệm chi, LSX, PN, PX đúng mẫu phần mềm kế toán</div></li>
 <li><svg class="ic"><use href="#i-lock"/></svg><div><b>Phân quyền theo công ty</b>Nhiều người cùng làm, mỗi người chỉ thấy công ty được giao</div></li></ul>
 <div class="ft">DTTH · Ứng dụng kế toán tiền gửi cho doanh nghiệp</div></div><div class="gbox pk">
-<div class="brand big"><span class="logo">KT</span><div><b>Chọn công ty làm việc</b><small id="pk-who"></small></div></div>
+<div class="brand big"><img class="logo dtth" src="logo-mark.png" alt="Đại lý thuế DTTH"><div><b>Chọn công ty làm việc</b><small id="pk-who"></small></div></div>
 <div class="login">
 <label>Tìm công ty (tên, mã số thuế, số tài khoản)<input id="pk-q" placeholder="Gõ để lọc danh sách…" autocomplete="off"></label>
 <label>Công ty<select id="pk-sel"></select></label>
@@ -257,7 +259,7 @@ td input[data-f=date]{min-width:100px}td input[data-f=so]{min-width:84px}td inpu
 
 <div id="app" class="shell hide">
 <header class="side" id="side">
-<div class="brand"><span class="logo">KT</span><div><b>Kế Toán Tiền Gửi</b></div></div>
+<div class="brand"><img class="logo dtth" src="logo-mark.png" alt="Đại lý thuế DTTH"><div><b>Kế Toán Tiền Gửi</b></div></div>
 <nav class="snav" id="snav">
 <div class="sg"><button class="sgh">Danh mục <i>▾</i></button><div class="dd">
 <button class="mb" data-v="cat-kh">Khách hàng</button>
@@ -434,7 +436,7 @@ const TXCOL={
   dr:[/ghi nợ|phát sinh nợ|số tiền nợ|tiền ra|debit|^nợ$|^chi$|số tiền rút/],
   amt:[/^số tiền$|^amount$|số tiền giao dịch/],
   content:[/nội dung|diễn giải|description|details|chi tiết giao dịch|remark/],
-  party:[/tên.{0,25}(đối ứng|thụ hưởng|người chuyển|người nhận|đối tác)|(đối ứng|thụ hưởng|chuyển|nhận).{0,10}tên/,/đơn vị thụ hưởng|đơn vị chuyển|tên tài khoản|tên tk|người chuyển|người nhận|beneficiary|counterpart.{0,10}name|remitter|đối tác/,/^(?!.*(số|account no|stk|mã)).*(đối ứng|counterpart)/],
+  party:[/chủ.{0,6}(tk|tài khoản)|account owner/,/tên.{0,25}(đối ứng|thụ hưởng|người chuyển|người nhận|đối tác)|(đối ứng|thụ hưởng|chuyển|nhận).{0,10}tên/,/đơn vị thụ hưởng|đơn vị chuyển|tên tài khoản|tên tk|người chuyển|người nhận|beneficiary|counterpart.{0,10}name|remitter|đối tác/,/^(?!.*(số|account no|stk|mã)).*(đối ứng|counterpart)/],
   id:[/số bút toán|bút toán|số tham chiếu|số giao dịch|mã giao dịch|reference|ref\.? ?no|số ct|số chứng từ|trans\.? ?no/]
 };
 function txCols(row){
@@ -482,10 +484,12 @@ function parseTx(aoa){
     else if(!d&&cr>0&&dr>0)tot={cr,dr};
   });
   if(!tx.length)throw new Error('Đã thấy dòng tiêu đề nhưng không đọc được giao dịch nào (kiểm tra cột ngày và số tiền).');
+  /* dòng tổng riêng dưới bảng (VD TPBank: "Tổng ghi Có (Total credit)", "Tổng ghi Nợ (Total debit)") */
+  if(!tot){const g=re=>{for(const r of aoa.slice(hi+1)){const l=String(r[0]||'')+' '+String(r[1]||'');if(re.test(l)){const v=r.slice(1).map(txNum).find(x=>x>0);if(v)return v;}}return null;},c=g(/tổng\s*(ghi|phát sinh)\s*có|total credit/i),d=g(/tổng\s*(ghi|phát sinh)\s*nợ|total debit/i);if(c!=null&&d!=null)tot={cr:c,dr:d};}
   /* sổ phụ xếp cũ nhất trước: đảo chỉ số để thứ tự trong ngày vẫn đúng trình tự thời gian */
   if(keyOf(tx[0].date)<keyOf(tx[tx.length-1].date))tx.forEach((t,i)=>t.idx=tx.length-1-i);
   const flat=aoa.slice(0,hi).flat().map(String).join(' | ');
-  const acct=(flat.match(/(?:Số tài khoản|Tài khoản|Account No\.?|Account number)[^:\d|]{0,20}:\s*(\d{6,20})/i)||[])[1]||'';
+  const acct=(flat.match(/(?:Số tài khoản|Tài khoản|Account No\.?|Account number)[^:\d|]{0,32}:[\s|]*(\d{6,20})/i)||[])[1]||'';
   const own=(flat.match(/(?:Số ĐKKD\/CMND|Mã số thuế|Tax code)[^:\d|]{0,20}:?\s*(\d{10}(?:-?\d{3})?)/i)||[])[1]||'';
   return {tx,acct,own,tot,lost,bank:guessBank(flat)};
 }
@@ -903,7 +907,9 @@ function render(){
   $('#res').classList.remove('hide');$('#dl-all').disabled=false;
 }
 /* ===== Đọc file (bản mở rộng) ===== */
-const sj=(ws,raw)=>{const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:!!raw,defval:''});if(raw)a.forEach(r=>r.forEach((v,i)=>{if(v instanceof Date){const d=new Date(v.getTime()+432e5);r[i]=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}}));return a;};
+/* một số ngân hàng (VD TPBank) ghi sai vùng dữ liệu của sheet (chỉ khai 10 dòng): tính lại vùng theo các ô thực có */
+const fixRef=ws=>{let r=null;for(const k in ws){if(k[0]==='!')continue;const c=XLSX.utils.decode_cell(k);if(!r)r={s:{...c},e:{...c}};else{r.s.r=Math.min(r.s.r,c.r);r.s.c=Math.min(r.s.c,c.c);r.e.r=Math.max(r.e.r,c.r);r.e.c=Math.max(r.e.c,c.c);}}if(r)ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:r.e});return ws;};
+const sj=(ws,raw)=>{fixRef(ws);const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:!!raw,defval:''});if(raw)a.forEach(r=>r.forEach((v,i)=>{if(v instanceof Date){const d=new Date(v.getTime()+432e5);r[i]=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}}));return a;};
 async function readAoa(file,nameRe,raw){
   needLib('XLSX','đọc Excel');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:!!raw});
