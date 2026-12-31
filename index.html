@@ -570,7 +570,7 @@ async function parsePdf(file,prog){
         cur={idx:idx++,date:dts[0].s,amt:am?toN(am.s):0,mid:am?am.x+am.w/2:0,bal:bal?toN(bal.s):null,balX:bal?bal.x:1e9,y:L.y,stt,words:[rest.map(i=>i.s).join(' ')]};
         if(tcb){Object.assign(cur,{id:'',dsc:[],pt:[],bk:[],words:[]});tcbW(cur,rest);}
         rows.push(cur);pageRows.push(cur);inT=true;
-      }else if(/Tổngsố|Tổngdoanhsố|Totalvolume/i.test(tn)){
+      }else if(/Tổngsố|Tổngdoanhsố|Totalvolume/i.test(tn)&&!/Ghichú|=/i.test(tn)){
         const n=L.it.filter(i=>isA(i.s));
         if(n.length>=2){tot={cr:0,dr:0};if(near(n[0].x)){n.slice(0,2).forEach(i=>tot[near(i.x+i.w/2)]=toN(i.s));}else tot={cr:toN(n[0].s),dr:toN(n[1].s)};}
         else totNext=true;
