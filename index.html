@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Sổ phụ ngân hàng → Phiếu thu / chi tiền gửi</title>
+<title>Tạo template import PMKT</title>
 <link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Công cụ kế toán: tải danh sách khách hàng, nhà cung cấp và sổ phụ ngân hàng, tự động đối chiếu nội dung giao dịch để lập Phiếu thu tiền gửi và Phiếu chi tiền gửi (Ủy nhiệm chi), lập Lệnh sản xuất, Phiếu nhập kho, Phiếu xuất kho rồi xuất ra Excel để nhập vào phần mềm kế toán như ASP hoặc MISA. Giao diện bảng sáng, có thể sửa từng dòng.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -231,21 +231,21 @@ img.logo.dtth{display:block;object-fit:cover;background:#1565c0;padding:0;border
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cat" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol><symbol id="i-in" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-rp" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 17h.01"/></symbol><symbol id="i-kh" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.4M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/></symbol><symbol id="i-ncc" viewBox="0 0 24 24"><path d="M2 5h12v11H2zM14 9h4l4 4v3h-8M6 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM18 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></symbol><symbol id="i-nv" viewBox="0 0 24 24"><path d="M19 21v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V21M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></symbol><symbol id="i-nvl" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol><symbol id="i-dm" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5zM2 16l10 5 10-5M2 12l10 5 10-5"/></symbol><symbol id="i-ac" viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M2 21h20M12 3l9 5H3z"/></symbol><symbol id="i-tk" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></symbol><symbol id="i-ld" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></symbol><symbol id="i-tx" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></symbol><symbol id="i-bh" viewBox="0 0 24 24"><path d="M3 3h2l2.4 12h11.2L21 7H6M9 20h.01M18 20h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22zM9 7h6M9 11h6M9 15h4"/></symbol><symbol id="i-prod" viewBox="0 0 24 24"><path d="M2 21V10l6 4v-4l6 4V5h8v16zM2 21h20"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol><symbol id="i-files" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></symbol><symbol id="i-co" viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16M2 21h20M9 9h1.5m3 0H15M9 13h1.5m3 0H15M9 17h1.5m3 0H15"/></symbol><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol><symbol id="i-xl" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol></svg>
-<div id="gate" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><img class="logo dtth full" src="logo.jpg" alt="Đại lý thuế DTTH"><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
+<div id="gate" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><img class="logo dtth full" src="logo.jpg" alt="Đại lý thuế DTTH"><div><b>Tạo template import PMKT</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
 <h3>Lập phiếu thu, chi tiền gửi từ sổ phụ chỉ trong vài phút</h3>
 <ul><li><svg class="ic"><use href="#i-scan"/></svg><div><b>Đọc mọi loại sổ phụ</b>Excel, PDF, bản scan và ảnh chụp của nhiều ngân hàng</div></li>
 <li><svg class="ic"><use href="#i-link"/></svg><div><b>Tự ghép đối tượng</b>Khách hàng, nhà cung cấp, nhân viên, kể cả tên không dấu, viết tắt</div></li>
 <li><svg class="ic"><use href="#i-xl"/></svg><div><b>Xuất file import</b>Phiếu thu, ủy nhiệm chi, LSX, PN, PX đúng mẫu phần mềm kế toán</div></li>
 <li><svg class="ic"><use href="#i-lock"/></svg><div><b>Phân quyền theo công ty</b>Nhiều người cùng làm, mỗi người chỉ thấy công ty được giao</div></li></ul>
-<div class="ft">DTTH · Ứng dụng kế toán tiền gửi cho doanh nghiệp</div></div><div class="gbox"><div class="brand big"><img class="logo dtth" src="logo-mark.png" alt="Đại lý thuế DTTH"><div><b>Đăng nhập</b><small>Chào mừng anh/chị quay lại Kế Toán Tiền Gửi</small></div></div><div id="gate-in"></div></div></div></div>
+<div class="ft">DTTH · Ứng dụng tạo template import phần mềm kế toán</div></div><div class="gbox"><div class="brand big"><img class="logo dtth" src="logo-mark.png" alt="Đại lý thuế DTTH"><div><b>Đăng nhập</b><small>Chào mừng anh/chị quay lại Tạo template import PMKT</small></div></div><div id="gate-in"></div></div></div></div>
 
-<div id="picker" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><img class="logo dtth full" src="logo.jpg" alt="Đại lý thuế DTTH"><div><b>Kế Toán Tiền Gửi</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
+<div id="picker" class="gate hide"><div class="gsplit"><div class="hero"><div class="brand big"><img class="logo dtth full" src="logo.jpg" alt="Đại lý thuế DTTH"><div><b>Tạo template import PMKT</b><small>Sổ phụ ngân hàng → file import ASP / MISA</small></div></div>
 <h3>Lập phiếu thu, chi tiền gửi từ sổ phụ chỉ trong vài phút</h3>
 <ul><li><svg class="ic"><use href="#i-scan"/></svg><div><b>Đọc mọi loại sổ phụ</b>Excel, PDF, bản scan và ảnh chụp của nhiều ngân hàng</div></li>
 <li><svg class="ic"><use href="#i-link"/></svg><div><b>Tự ghép đối tượng</b>Khách hàng, nhà cung cấp, nhân viên, kể cả tên không dấu, viết tắt</div></li>
 <li><svg class="ic"><use href="#i-xl"/></svg><div><b>Xuất file import</b>Phiếu thu, ủy nhiệm chi, LSX, PN, PX đúng mẫu phần mềm kế toán</div></li>
 <li><svg class="ic"><use href="#i-lock"/></svg><div><b>Phân quyền theo công ty</b>Nhiều người cùng làm, mỗi người chỉ thấy công ty được giao</div></li></ul>
-<div class="ft">DTTH · Ứng dụng kế toán tiền gửi cho doanh nghiệp</div></div><div class="gbox pk">
+<div class="ft">DTTH · Ứng dụng tạo template import phần mềm kế toán</div></div><div class="gbox pk">
 <div class="brand big"><img class="logo dtth" src="logo-mark.png" alt="Đại lý thuế DTTH"><div><b>Chọn công ty làm việc</b><small id="pk-who"></small></div></div>
 <div class="login">
 <label>Tìm công ty (tên, mã số thuế, số tài khoản)<input id="pk-q" placeholder="Gõ để lọc danh sách…" autocomplete="off"></label>
@@ -259,7 +259,7 @@ img.logo.dtth{display:block;object-fit:cover;background:#1565c0;padding:0;border
 
 <div id="app" class="shell hide">
 <header class="side" id="side">
-<div class="brand"><img class="logo dtth" src="logo-mark.png" alt="Đại lý thuế DTTH"><div><b>Kế Toán Tiền Gửi</b></div></div>
+<div class="brand"><img class="logo dtth" src="logo-mark.png" alt="Đại lý thuế DTTH"><div><b>Tạo template import PMKT</b></div></div>
 <nav class="snav" id="snav">
 <div class="sg"><button class="sgh">Danh mục <i>▾</i></button><div class="dd">
 <button class="mb" data-v="cat-kh">Khách hàng</button>
@@ -1322,7 +1322,7 @@ function showView(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
   document.querySelectorAll('.snav .mb').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
   document.querySelectorAll('.snav .sg').forEach(g=>{g.classList.remove('open');g.classList.toggle('on',!!g.querySelector('.dd .mb.on'));});
-  $('#pic').innerHTML=icon(ICO[v]||(v.startsWith('cat-')?'cat':'cat'));$('#crumb').textContent=VW[v][0];$('#ptitle').textContent=VW[v][1];document.title=VW[v][1]+' · '+(st.co?st.co.name:'Kế Toán Tiền Gửi');
+  $('#pic').innerHTML=icon(ICO[v]||(v.startsWith('cat-')?'cat':'cat'));$('#crumb').textContent=VW[v][0];$('#ptitle').textContent=VW[v][1];document.title=VW[v][1]+' · '+(st.co?st.co.name:'Tạo template import PMKT');
   if(v.startsWith('cat-')){$('#cat-q').value='';renderCat(v.slice(4));}
   else if(v==='ac')renderAc();else if(v==='tx')renderTx();else if(v==='rp')renderRp();else if(v==='prod')prodStatus();else if(v==='files')renderSaved();else if(v==='bank'){txInfo();if(st.thu.length||st.chi.length)render();}
   $('#side').classList.remove('open');scrollTo(0,0);
