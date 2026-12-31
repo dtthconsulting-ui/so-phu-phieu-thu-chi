@@ -305,7 +305,7 @@ img.logo.dtth{display:block;object-fit:cover;background:#1565c0;padding:0;border
 </div>
 
 <div class="view" id="v-tx">
-<section class="card"><div class="ph"><div><h2>Sổ phụ ngân hàng</h2><p class="sub">Chọn tài khoản ngân hàng rồi tải sổ phụ (Excel, PDF, PDF scan hoặc ảnh chụp JPG / PNG; sổ phụ nhiều trang ảnh thì chọn cùng lúc tất cả các ảnh). Nếu trên sổ phụ có số tài khoản, ứng dụng tự nhận đúng tài khoản.</p></div></div>
+<section class="card"><div class="ph"><div><h2>Sổ phụ ngân hàng</h2><p class="sub">Chọn tài khoản ngân hàng rồi tải sổ phụ (Excel, PDF, PDF scan hoặc ảnh chụp JPG / PNG; sổ phụ nhiều trang ảnh thì chọn cùng lúc tất cả các ảnh; có thể chọn cùng lúc nhiều file PDF / Excel của nhiều kỳ). Nếu trên sổ phụ có số tài khoản, ứng dụng tự nhận đúng tài khoản.</p></div></div>
 <div class="row" style="margin-top:0"><label>Tài khoản ngân hàng<select id="txAcct"></select></label><button class="sec" data-v="ac">Quản lý tài khoản</button></div>
 <div id="tx-drop" style="margin-top:12px"></div></section>
 <section class="card"><h2>Sổ phụ đã tải</h2><div class="wrap" id="tx-list"></div><p class="msg" id="tx-msg"></p></section>
@@ -512,15 +512,19 @@ function splitDesc(lines){
   }
   return res;
 }
+/* dòng tên ngân hàng đối tác trên sổ phụ Techcombank (để tách khỏi tên đối tác bị ngắt dòng) */
+const TCB_BK=/^(NH\b|NHTM|NGAN HANG|IBT\b|NAPAS|QUAN DOI|DAU TU VA PHAT|NGOAI THUONG|CONG THUONG|NONG NGHIEP|TECHCOMBANK|VIETCOMBANK|VIETINBANK|AGRIBANK|BIDV|SACOMBANK|TIEN PHONG|TPBANK|A CHAU|ACB\b|KY THUONG|VIET NAM THINH VUONG|VPBANK|BUU DIEN|SAI GON|HANG HAI|QUOC TE|VIB\b|PHUONG DONG|BAN VIET|BAC A|DONG A|LIEN VIET|LPBANK|NAM A|AN BINH|KIEN LONG|VIET A|BAO VIET|PHAT TRIEN|SHINHAN|HSBC|WOORI|STANDARD|CITI|UOB|CIMB|KHO BAC|KBNN|MB\b|MSB\b|SHB\b|SCB\b|OCB\b|HDBANK|EXIMBANK|SEABANK)/i;
 async function parsePdf(file,prog){
   needLib('pdfjsLib','đọc PDF');
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
   const isD=s=>/^\d{2}\/\d{2}\/\d{4}$/.test(s),isDT=s=>/^\d{2}\/\d{2}\/\d{4}(\s+\d{1,2}:\d{2}(:\d{2})?)?$/.test(s),isA=s=>/^\d{1,3}(,\d{3})+$/.test(s),isN=s=>/^\d{1,3}(,\d{3})*$/.test(s),toN=s=>Number(s.replace(/,/g,''));
-  const rows=[];let head='',cur=null,seen=0,tot=null,cC=null,cD=null,dateX=null,idx=0,open=null,totNext=false;
+  const rows=[];let head='',tcb=null,tcbTop=null,cur=null,seen=0,tot=null,cC=null,cD=null,dateX=null,idx=0,open=null,totNext=false;
   const near=x=>cC!=null&&cD!=null?(Math.abs(x-cC)<Math.abs(x-cD)?'cr':'dr'):null;
   for(let p=1;p<=pdf.numPages;p++){
-    const tc=await (await pdf.getPage(p)).getTextContent();
+    const pg=await pdf.getPage(p),tc=await pg.getTextContent(),vt=pg.getViewport({scale:1}).transform;
+    /* trang xoay ngang (VD Techcombank /Rotate 90): đổi tọa độ chữ về hướng hiển thị */
+    if(vt[1]||vt[2])for(const i of tc.items){const m=pdfjsLib.Util.transform(vt,i.transform);i.transform=[1,0,0,1,m[4],-m[5]];}
     if(p===1)head=tc.items.map(i=>i.str).join('').normalize('NFC');
     const its=[];
     for(const i of tc.items){
@@ -536,12 +540,26 @@ async function parsePdf(file,prog){
     cur=null;
     /* mẫu không có cột STT (VD Eximbank): diễn giải nhiều dòng nằm cả trên lẫn dưới dòng ngày, gán cho giao dịch gần nhất */
     let inT=false,done=false;const pageRows=[],orph=[];
+    /* mẫu Techcombank: cột Đối tác / Tài khoản / Diễn giải / Nợ / Có / Phí / Thuế / Số dư; mỗi giao dịch là một khối nhiều dòng bên dưới dòng ngày */
+    {const H=lines.find(L=>{const t=L.it.map(i=>i.s).join(' ');return /Remitter/.test(t)&&/Running balance/.test(t);});
+     if(H){const f=re=>(H.it.find(i=>re.test(i.s))||{}).x;tcb={party:f(/^Remitter$/),acct:f(/Remitter's account/),desc:f(/Transaction number|Description/),dr:f(/^Debit$/)};
+       const q=lines.find(L=>L.it.some(i=>/^Requesting date$/.test(i.s)));tcbTop=q?q.y:H.y;
+       for(const i of H.it){if(/^Credit$/.test(i.s))cC=i.x+i.w/2;else if(/^Debit$/.test(i.s))cD=i.x+i.w/2;}}else tcbTop=null;
+     /* bảng tóm tắt trang đầu: Số dư đầu kỳ, Tổng phát sinh có, nợ, phí, thuế GTGT */
+     const si=lines.findIndex(L=>{const t=L.it.map(i=>i.s).join(' ');return /Opening balance/.test(t)&&/Total credits/.test(t);});
+     if(si>=0)for(const L of lines.slice(si+1,si+4)){const v=[...L.it].sort((a,b)=>a.x-b.x).map(i=>i.s.replace(/^-\s*/,'')).filter(x=>isN(x)).map(toN);
+       if(v.length>=5){open=v[0];tot={cr:v[1],dr:v[2]+v[3]+v[4]};break;}}}
+    const tcbW=(r,its)=>{for(const i of its){if(i.x>=tcb.desc-5&&i.x<tcb.dr-60){if(!r.id&&/^FT\w{8,}$|^\d{6,}-\d{8}$/.test(i.s)&&i.x<tcb.desc+20)r.id=i.s;else r.dsc.push(i.s);}
+      else if(i.x>=tcb.party-5&&i.x<tcb.acct-5){if(r.req&&!r.bk.length&&!TCB_BK.test(i.s))r.pt.push(i.s);else (r.req?r.bk:r.pt).push(i.s);}}};
     if(dateX==null)for(const L of lines){const a=[...L.it].sort((u,v)=>u.x-v.x),d=a.find(i=>isD(i.s));if(d&&(a[0]===d||/^\d{1,4}$/.test(a[0].s)&&a[1]===d)){dateX=d.x;break;}}
     const amtLeft=()=>cC!=null&&cD!=null?Math.min(cC,cD)-70:null;
     for(const L of lines){
       L.it.sort((a,b)=>a.x-b.x);
       const txt=L.it.map(i=>i.s).join(' '),tn=txt.replace(/\s+/g,'').normalize('NFC'),dts=L.it.filter(i=>isD(i.s)),first=L.it[0];
       const stt=/^\d{1,4}$/.test(first.s),dFirst=isD(first.s);
+      if(tcb&&(tcbTop!=null&&L.y>=tcbTop-1||/Phiếu này được in|This automated/.test(txt)))continue;
+      if(tcb&&cur&&!cur.req&&L.it.some(i=>isDT(i.s)&&/:/.test(i.s))){cur.req=1;tcbW(cur,L.it.filter(i=>!isDT(i.s)));continue;}
+      if(tcb&&cur&&!(dts.length&&dFirst)){tcbW(cur,L.it);continue;}
       if(totNext){const n=L.it.filter(i=>isN(i.s));if(n.length>=2){tot={cr:0,dr:0};n.slice(0,2).forEach((i,k)=>{const t=near(i.x+i.w/2)||(k?'dr':'cr');tot[t]=toN(i.s);});}totNext=false;}
       if(dts.length&&(stt||dFirst)&&!done){
         if(dateX==null)dateX=dts[0].x;
@@ -550,6 +568,7 @@ async function parsePdf(file,prog){
         const used=new Set([first,dts[0],bal,...nums].filter(Boolean));
         const rest=L.it.filter(i=>!used.has(i)&&i.x>dateX+30&&!isDT(i.s)&&!/^\d{2}:\d{2}(:\d{2})?$/.test(i.s));
         cur={idx:idx++,date:dts[0].s,amt:am?toN(am.s):0,mid:am?am.x+am.w/2:0,bal:bal?toN(bal.s):null,balX:bal?bal.x:1e9,y:L.y,stt,words:[rest.map(i=>i.s).join(' ')]};
+        if(tcb){Object.assign(cur,{id:'',dsc:[],pt:[],bk:[],words:[]});tcbW(cur,rest);}
         rows.push(cur);pageRows.push(cur);inT=true;
       }else if(/Tổngsố|Tổngdoanhsố|Totalvolume/i.test(tn)){
         const n=L.it.filter(i=>isA(i.s));
@@ -595,10 +614,11 @@ async function parsePdf(file,prog){
     }
     if(!type&&thr!=null&&amt)type=r.mid<thr?(cC<cD?'cr':'dr'):(cC<cD?'dr':'cr');
     if(!type)throw new Error('không xác định được ghi có / ghi nợ ở giao dịch thứ '+(i+1)+' của PDF.');
+    if(r.dsc)return {idx:r.idx,id:r.id,date:r.date,cr:type==='cr'?amt:0,dr:type==='dr'?amt:0,party:r.pt.join(' ').replace(/\s+/g,' ').trim(),content:r.dsc.join(' ').replace(/\s+/g,' ').trim()};
     return {idx:r.idx,id:'',date:r.date,cr:type==='cr'?amt:0,dr:type==='dr'?amt:0,content:r.words.join(' ').replace(/\s+/g,' ').replace(/(\d-) (\d{4}\b)/g,'$1$2').trim()};
   });
-  const acct=(head.match(/Số tài khoản:\s*(\d+)/)||head.match(/Account No\.?:?\s*(\d{6,})/)||[])[1]||'';
-  return {tx,acct,own:(head.match(/Số ĐKKD\/CMND\s*(\d+)/)||[])[1]||'',tot,bank:guessBank(head)};
+  const acct=(head.match(/Số tài khoản:\s*(\d+)/)||head.match(/Account No\.?:?\s*(\d{6,})/)||head.match(/Account number:\s*(\d{6,})/)||[])[1]||'';
+  return {tx,acct,own:(head.match(/Số ĐKKD\/CMND\s*(\d+)/)||head.match(/Tax ID:\s*(\d{10}(?:-?\d{3})?)/)||[])[1]||'',tot,bank:guessBank(head)};
 }
 /* ===== Sổ phụ dạng ảnh hoặc PDF scan: nhận dạng chữ (OCR) ngay trên trình duyệt bằng Tesseract.js ===== */
 const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -1457,6 +1477,27 @@ async function saveStatement(f,r,isPdf,mode){
   const a=await saveOrig(f,sid,isPdf);if(a)rec.assetId=a;
   await sSet('st_'+cid+'_'+sid,rec);renderSaved();
 }
+/* đọc một hoặc nhiều file sổ phụ: nhiều ảnh = các trang của một sổ phụ; nhiều file PDF / Excel = nhiều kỳ, đọc riêng từng file rồi ghép */
+async function readTxFiles(fs,prog){
+  const one=f=>/\.pdf$/i.test(f.name)?parsePdf(f,prog):isImg(f)?ocrFiles([f],prog):readAoa(f,null,1).then(parseTx);
+  if(fs.length===1)return one(fs[0]);
+  if(fs.every(isImg))return ocrFiles(fs,prog);
+  if(fs.some(isImg))throw new Error('chỉ chọn cùng lúc nhiều file khi tất cả là ảnh (các trang của một sổ phụ) hoặc tất cả là file PDF / Excel (nhiều kỳ sổ phụ).');
+  const rs=[];
+  for(const f of fs){let r;try{r=await one(f);}catch(e){
+      /* các file PDF scan có thể là từng trang của cùng một sổ phụ */
+      if(fs.every(x=>/\.pdf$/i.test(x.name)))return ocrFiles(fs,prog);
+      throw new Error(f.name+': '+e.message);}
+    rs.push(r);}
+  const ac=[...new Set(rs.map(r=>acNo(r.acct||'')).filter(Boolean))];
+  if(ac.length>1)throw new Error('các file thuộc nhiều tài khoản khác nhau ('+ac.join(', ')+'). Hãy tải sổ phụ của từng tài khoản riêng.');
+  const k0=r=>Math.min(...r.tx.map(t=>keyOf(t.date)));rs.sort((a,b)=>k0(a)-k0(b));
+  let base=0;const tx=[];
+  for(const r of rs){for(const t of r.tx)tx.push({...t,idx:t.idx+base});base+=r.tx.length;}
+  const g=k=>rs.map(r=>r[k]).find(Boolean)||'';
+  return {tx,acct:g('acct'),own:g('own'),bank:g('bank'),tot:rs.every(r=>r.tot)?{cr:rs.reduce((a,r)=>a+r.tot.cr,0),dr:rs.reduce((a,r)=>a+r.tot.dr,0)}:null,
+    ocr:rs.some(r=>r.ocr),chk:rs.reduce((a,r)=>a+(r.chk||0),0),lost:rs.reduce((a,r)=>a+(r.lost||0),0)};
+}
 async function onUpload(t,f){
   if(!f)return;const fs=Array.isArray(f)?f:[f];f=fs[0];
   if(!can('up')){note('Bạn không có quyền tải dữ liệu lên.',1);return;}
@@ -1466,7 +1507,7 @@ async function onUpload(t,f){
     sp.textContent='Đang đọc '+f.name+'…';
     if(t==='tx'){
       const isPdf=/\.pdf$/i.test(f.name),prog=m=>{sp.textContent=m+' (lần đầu cần tải bộ nhận dạng chữ, có thể mất 1–2 phút)';},
-        r=fs.length>1||isImg(f)?(fs.every(x=>isImg(x)||/\.pdf$/i.test(x.name))?await ocrFiles(fs,prog):(()=>{throw new Error('chỉ chọn nhiều file khi đó là các trang ảnh / PDF của cùng một sổ phụ.');})()):isPdf?await parsePdf(f,prog):parseTx(await readAoa(f,null,1));
+        r=await readTxFiles(fs,prog);
       if(fs.length>1)f={name:fs.map(x=>x.name).join(' + '),arrayBuffer:()=>fs[0].arrayBuffer(),type:fs[0].type};
       const sel=accts(st.co)[+($('#txAcct')||{}).value],selNo=($('#txAcct')||{}).value!==''&&sel?sel.no:'';
       if(!r.acct&&selNo){r.acct=selNo;if(!r.bank)r.bank=sel.bank;}
